@@ -1,0 +1,474 @@
+{
+  "app": {
+    "name": "Amlaki",
+    "tagline": "Property management for building owners in Oman and the Gulf"
+  },
+  "nav": {
+    "dashboard": "Home",
+    "buildings": "Buildings",
+    "tenants": "Tenants",
+    "payments": "Payments",
+    "reports": "Reports",
+    "settings": "Settings",
+    "logout": "Log out"
+  },
+  "common": {
+    "save": "Save",
+    "edit": "Edit",
+    "choose": "Choose...",
+    "search": "Search",
+    "filter": "Filter",
+    "show": "Show",
+    "month": "month",
+    "notes": "Notes",
+    "copy": "Copy",
+    "copied": "Copied ✓",
+    "download": "Download file",
+    "omrHint": "In Omani Rials, e.g. 250.000",
+    "fileHint": "Image or PDF, max 10 MB",
+    "currentFile": "Current file: {name}"
+  },
+  "auth": {
+    "fields": {
+      "fullName": "Full name",
+      "email": "Email",
+      "phone": "Phone number",
+      "phoneHint": "International format, e.g. +968 9123 4567",
+      "password": "Password",
+      "confirmPassword": "Confirm password",
+      "currentPassword": "Current password",
+      "newPassword": "New password"
+    },
+    "login": {
+      "title": "Log in",
+      "subtitle": "Enter your details to access your account",
+      "submit": "Log in",
+      "forgot": "Forgot password?",
+      "noAccount": "Create a new account",
+      "resetDone": "Password changed successfully. Log in now."
+    },
+    "signup": {
+      "title": "Create an owner account",
+      "subtitle": "Start your free trial in under a minute",
+      "submit": "Create account & start free trial",
+      "trialNote": "The free trial includes all features for 14 days — no payment card needed.",
+      "haveAccount": "Already have an account? Log in"
+    },
+    "forgot": {
+      "title": "Recover your password",
+      "subtitle": "Enter your email and we'll send you a reset link",
+      "submit": "Send reset link",
+      "backToLogin": "Back to login",
+      "sent": "If that email is registered, a message with a reset link is on its way. The link is valid for 60 minutes."
+    },
+    "reset": {
+      "title": "Set a new password",
+      "submit": "Save password",
+      "missingToken": "This link is invalid or has expired.",
+      "requestNew": "Request a new link"
+    },
+    "change": {
+      "title": "Change password",
+      "submit": "Change password",
+      "forcedNote": "For your security, you must replace the temporary password before continuing."
+    },
+    "strength": {
+      "empty": "—",
+      "weak": "Weak",
+      "fair": "Fair",
+      "good": "Good",
+      "strong": "Strong",
+      "hint": "At least 8 characters"
+    }
+  },
+  "dashboard": {
+    "greeting": "Hello, {name} 👋",
+    "subtitle": "Who paid, who hasn't, and what needs your attention",
+    "welcomeTitle": "Welcome to Amlaki, {name}!",
+    "welcomeBody": "Your free trial has started. Add your first building to get going.",
+    "emptyTitle": "Let's add your first building",
+    "emptyBody": "Add your building, then its units and tenants, and record payments to track everything in one place.",
+    "quick": {
+      "addBuilding": "Add building",
+      "addUnit": "Add unit",
+      "addTenant": "Add tenant",
+      "recordPayment": "Record payment"
+    },
+    "kpi": {
+      "collected": "Collected this month",
+      "arrears": "Arrears",
+      "occupancy": "Occupancy",
+      "occupancyValue": "{occupied} of {total} units",
+      "expiring": "Contracts expiring soon"
+    },
+    "attention": {
+      "title": "Needs your attention",
+      "allGood": "All good — no arrears and nothing due soon. 👌",
+      "late": "{days} days late",
+      "dueSoon": "Due soon — {date}",
+      "chequeDue": "Cheque due — {date}",
+      "leaseExpiring": "Lease ends — {date}"
+    },
+    "recent": {
+      "title": "Recent payments",
+      "empty": "No payments recorded yet."
+    }
+  },
+  "buildings": {
+    "title": "Buildings",
+    "add": "Add building",
+    "addFirst": "Add your first building",
+    "edit": "Edit building",
+    "delete": "Delete building",
+    "deleteConfirm": "Are you sure you want to delete this building?",
+    "emptyTitle": "No buildings yet",
+    "emptyBody": "Add your first building to start managing units and tenants.",
+    "occupancy": "{occupied} of {total} occupied",
+    "floorsCount": "{count} floors",
+    "types": {
+      "RESIDENTIAL": "Residential",
+      "COMMERCIAL": "Commercial",
+      "MIXED": "Mixed use"
+    },
+    "fields": {
+      "name": "Building name",
+      "wilayat": "Wilayat / region",
+      "address": "Address",
+      "floors": "Number of floors",
+      "type": "Building type"
+    }
+  },
+  "units": {
+    "add": "Add unit",
+    "addFirst": "Add your first unit",
+    "edit": "Edit unit",
+    "emptyTitle": "No units in this building",
+    "emptyBody": "Add apartments and shops to track their rent.",
+    "needBuilding": "Add a building first so you can add units.",
+    "unitLabel": "Unit {number}",
+    "infoTitle": "Unit details",
+    "types": {
+      "STUDIO": "Studio",
+      "BR1": "1 bedroom",
+      "BR2": "2 bedrooms",
+      "BR3": "3 bedrooms",
+      "SHOP": "Shop",
+      "OFFICE": "Office",
+      "OTHER": "Other"
+    },
+    "fields": {
+      "building": "Building",
+      "unitNumber": "Unit number",
+      "floor": "Floor",
+      "type": "Unit type",
+      "monthlyRent": "Monthly rent",
+      "status": "Status",
+      "electricityAccountNo": "Electricity account no.",
+      "waterAccountNo": "Water account no."
+    }
+  },
+  "status": {
+    "paid": "Paid",
+    "dueSoon": "Due soon",
+    "lateDays": "{days} days late",
+    "pendingCheque": "Cheque pending",
+    "vacant": "Vacant",
+    "occupied": "Occupied",
+    "notDueYet": "Not due yet"
+  },
+  "leases": {
+    "add": "New lease",
+    "submit": "Create lease",
+    "end": "End lease",
+    "endConfirm": "The lease will end and the unit becomes vacant. Continue?",
+    "currentTitle": "Current lease",
+    "noneActive": "No active lease — the unit is vacant.",
+    "noVacantTitle": "No vacant units",
+    "noVacantBody": "All your units are leased, or you haven't added units yet.",
+    "needTenant": "Add a tenant first to create a lease.",
+    "stepUnit": "1. Pick the unit and tenant",
+    "stepTerms": "2. Lease terms",
+    "dueDayHint": "Between 1 and 28",
+    "dueDayValue": "Day {day} of every month",
+    "statuses": {
+      "ACTIVE": "Active",
+      "ENDED": "Ended",
+      "TERMINATED": "Terminated"
+    },
+    "fields": {
+      "unit": "Unit",
+      "tenant": "Tenant",
+      "startDate": "Start date",
+      "endDate": "End date",
+      "monthlyRent": "Monthly rent",
+      "rentDueDay": "Rent due day",
+      "securityDeposit": "Security deposit",
+      "contract": "Contract copy",
+      "period": "Lease period"
+    },
+    "muni": {
+      "title": "Municipality registration",
+      "registered": "Registered with the municipality",
+      "notRegistered": "Not registered",
+      "registeredValue": "Registered — no. {no}",
+      "registrationNo": "Registration number",
+      "registrationDate": "Registration date",
+      "fee": "Registration fee"
+    }
+  },
+  "payments": {
+    "title": "Payments",
+    "record": "Record payment",
+    "submit": "Save payment",
+    "historyTitle": "Payment history",
+    "empty": "No matching payments.",
+    "emptyForUnit": "No payments for this unit yet.",
+    "emptyForTenant": "No payments for this tenant yet.",
+    "savedNote": "Payment recorded successfully. ✓",
+    "totalShown": "Confirmed total shown: {amount} ({count} payments)",
+    "backToPayments": "All payments",
+    "chequesTitle": "Cheques",
+    "chequesSubtitle": "Post-dated cheques ordered by due date — update their status when cleared or bounced.",
+    "noCheques": "No cheques recorded.",
+    "chequeDateLabel": "Cheque date: {date}",
+    "chequeNote": "The cheque stays \"pending\" until you mark it cleared or bounced.",
+    "markCleared": "Cleared ✓",
+    "markBounced": "Bounced ✗",
+    "bounceConfirm": "Mark this cheque as bounced?",
+    "noLeasesTitle": "No active leases",
+    "noLeasesBody": "Create a lease first so you can record payments.",
+    "filters": {
+      "allBuildings": "All buildings",
+      "allStatuses": "All statuses",
+      "allMethods": "All methods"
+    },
+    "methods": {
+      "CASH": "Cash",
+      "BANK_TRANSFER": "Bank transfer",
+      "CHEQUE": "Cheque"
+    },
+    "statuses": {
+      "PAID": "Paid",
+      "PENDING_CHEQUE": "Pending cheque",
+      "BOUNCED": "Bounced"
+    },
+    "fields": {
+      "tenant": "Tenant",
+      "unit": "Unit",
+      "amount": "Amount",
+      "paidAt": "Payment date",
+      "period": "For month",
+      "method": "Method",
+      "status": "Status",
+      "lease": "Lease",
+      "reference": "Reference / receipt no.",
+      "chequeBank": "Bank",
+      "chequeNumber": "Cheque number",
+      "chequeDate": "Cheque date"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "empty": "No notifications.",
+    "viewAll": "View all notifications",
+    "markAllRead": "Mark all as read",
+    "types": {
+      "RENT_DUE_SOON": {
+        "title": "Rent due soon",
+        "body": "Rent for {tenant} — {building} unit {unit}, {amount}, is due on {date}."
+      },
+      "RENT_LATE": {
+        "title": "Rent late",
+        "body": "Rent for {tenant} — {building} unit {unit} is {daysLate} days late. {amount} outstanding."
+      },
+      "LEASE_EXPIRING": {
+        "title": "Lease expiring",
+        "body": "The lease for {tenant} — {building} unit {unit} ends on {date}."
+      },
+      "CHEQUE_DUE": {
+        "title": "Cheque due soon",
+        "body": "A cheque from {tenant} for {amount} ({building} unit {unit}) is due on {date}."
+      },
+      "SUBSCRIPTION_EXPIRING": {
+        "title": "Your subscription is expiring",
+        "body": "Your Amlaki subscription ends on {date}. Renew to avoid interruption."
+      }
+    }
+  },
+  "reports": {
+    "title": "Monthly reports",
+    "print": "Print / Save as PDF",
+    "printHeader": "Report for {month} — {owner}",
+    "empty": "No buildings to report on.",
+    "total": "Total",
+    "columns": {
+      "building": "Building",
+      "collected": "Collected",
+      "outstanding": "Outstanding",
+      "occupancy": "Occupancy"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "profileTitle": "Profile",
+    "subscriptionTitle": "Subscription",
+    "plan": "Plan",
+    "subscriptionEnds": "Ends on",
+    "status": "Status",
+    "limits": "Plan limits",
+    "limitsValue": "{buildings} buildings · {units} units",
+    "unlimited": "Unlimited",
+    "languageTitle": "Language",
+    "securityTitle": "Security",
+    "passwordNote": "Changing your password signs you out of all other devices.",
+    "saved": "Saved successfully. ✓"
+  },
+  "subscription": {
+    "statuses": {
+      "TRIAL": "Free trial",
+      "ACTIVE": "Active",
+      "GRACE": "Grace period",
+      "FROZEN": "Frozen"
+    },
+    "expiringTitle": "Your subscription ends in {days} days",
+    "expiringBody": "End date: {date}. Renew now to avoid interruption.",
+    "graceTitle": "Subscription expired — account is read-only",
+    "graceBody": "Your subscription ended on {date}. You can view everything, but adding and editing are paused until you renew.",
+    "frozenTitle": "Subscription expired",
+    "frozenBody": "Your subscription ended on {date} and the grace period is over. Renew to regain full access — nothing has been deleted.",
+    "contact": "To renew, contact us: +968 9000 0000 or billing@amlaki.om"
+  },
+  "admin": {
+    "badge": "Admin",
+    "nav": {
+      "owners": "Owners",
+      "plans": "Plans",
+      "audit": "Audit log"
+    },
+    "dashboard": {
+      "title": "Platform dashboard",
+      "total": "Total owners",
+      "active": "Active subscriptions",
+      "trial": "On free trial",
+      "grace": "In grace period",
+      "frozen": "Frozen",
+      "expiringTitle": "Expiring within 7 days",
+      "expiringEmpty": "No subscriptions expire in the next 7 days."
+    },
+    "renew": {
+      "title": "Renew subscription",
+      "plan": "Plan",
+      "endDate": "New end date",
+      "submit": "Renew",
+      "done": "Subscription renewed successfully. ✓"
+    },
+    "owners": {
+      "title": "Owners",
+      "create": "Create owner account",
+      "createNote": "Use this only as a fallback — owners normally sign up themselves. The account must change its temporary password on first login.",
+      "createSubmit": "Create account",
+      "created": "Account created",
+      "createdFor": "Account for {name} ({email}) created successfully.",
+      "tempPassword": "Temporary password",
+      "tempPasswordWarning": "Shown only once — copy it now and hand it to the owner securely.",
+      "backToList": "Back to owners",
+      "empty": "No owners yet.",
+      "columns": {
+        "name": "Name",
+        "phone": "Phone",
+        "plan": "Plan",
+        "endDate": "Subscription ends",
+        "status": "Status",
+        "signup": "Signed up"
+      },
+      "suspended": "Suspended",
+      "activeAccount": "Active",
+      "accountTitle": "Account details",
+      "accountStatus": "Account status",
+      "dataSummary": "Data",
+      "dataSummaryValue": "{buildings} buildings · {units} units · {tenants} tenants",
+      "subPeriod": "Subscription period",
+      "suspend": "Suspend account",
+      "reactivate": "Reactivate account",
+      "suspendConfirm": "The account will be suspended and signed out everywhere. Continue?",
+      "editTitle": "Edit: {name}",
+      "buildingsTitle": "Owner's buildings",
+      "noBuildings": "This owner hasn't added any buildings yet.",
+      "unitsCount": "{count} units"
+    },
+    "plans": {
+      "title": "Plans",
+      "add": "Add plan",
+      "edit": "Edit plan",
+      "active": "Active",
+      "inactive": "Inactive",
+      "emptyUnlimited": "Leave empty for unlimited",
+      "columns": {
+        "name": "Plan",
+        "price": "Monthly price",
+        "maxBuildings": "Buildings limit",
+        "maxUnits": "Units limit",
+        "status": "Status"
+      },
+      "fields": {
+        "code": "Code",
+        "price": "Monthly price",
+        "nameAr": "Arabic name",
+        "nameEn": "English name",
+        "maxBuildings": "Max buildings",
+        "maxUnits": "Max units"
+      }
+    },
+    "audit": {
+      "title": "Audit log",
+      "empty": "No recorded actions.",
+      "columns": {
+        "when": "When",
+        "actor": "Actor",
+        "action": "Action",
+        "target": "Target"
+      }
+    }
+  },
+  "whatsapp": {
+    "sendReminder": "Send reminder",
+    "reminder": "Peace be upon you {tenant}, a kind reminder that the rent for {period}, {amount}, is due. We'd appreciate your payment — thank you for your cooperation. 🙏"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "checkFields": "Please review the highlighted fields below.",
+    "readOnly": "Your account is read-only because the subscription expired. Renew to restore adding and editing.",
+    "notFound": "The requested item was not found.",
+    "rateLimited": "Too many attempts. Please wait a moment and try again.",
+    "emailTaken": "This email is already registered.",
+    "badCredentials": "Incorrect email or password.",
+    "accountSuspended": "This account is suspended. Contact platform support.",
+    "resetTokenInvalid": "The reset link is invalid or expired. Request a new one.",
+    "wrongCurrentPassword": "The current password is incorrect.",
+    "planLimitBuildings": "You've reached your plan's building limit ({limit}). Contact us to upgrade — it takes effect instantly.",
+    "planLimitUnits": "You've reached your plan's unit limit ({limit}). Contact us to upgrade — it takes effect instantly.",
+    "unitNumberTaken": "A unit with this number already exists in the same building.",
+    "unitOccupied": "This unit is already leased — end the current lease before creating a new one.",
+    "unitHasLeases": "A unit with recorded leases cannot be deleted.",
+    "buildingHasUnits": "A building that contains units cannot be deleted.",
+    "planCodeTaken": "A plan with this code already exists.",
+    "fileTooLarge": "The file exceeds 10 MB.",
+    "fileType": "Unsupported file type — images or PDF only.",
+    "pageTitle": "Couldn't load this page",
+    "pageBody": "An error occurred while loading the data. Please try again.",
+    "retry": "Try again"
+  },
+  "v": {
+    "required": "This field is required.",
+    "email": "Invalid email address.",
+    "tooLong": "Text is too long.",
+    "passwordMin": "Password must be at least 8 characters.",
+    "passwordMatch": "The passwords don't match.",
+    "phone": "Invalid phone number. Use international format like +96891234567 or an 8-digit Omani number.",
+    "money": "Invalid amount. Example: 250.000",
+    "date": "Invalid date.",
+    "number": "Invalid number.",
+    "dueDay": "Pick a day between 1 and 28.",
+    "endAfterStart": "End date must be after the start date."
+  }
+}

@@ -74,6 +74,69 @@ export function getLeasePeriodStatus(
   return { state: 'UPCOMING', daysLate: 0, ...base };
 }
 
+export interface LeaseArrears {
+  /** Unpaid rent across all past-due periods (capped lookback). */
+  totalArrearsBaisa: number;
+  /** Periods (oldest first) with unpaid rent whose due date has passed. */
+  unpaidPeriods: Period[];
+  /** Days since the OLDEST unpaid due date (0 when nothing is late). */
+  daysLate: number;
+}
+
+const ARREARS_LOOKBACK_MONTHS = 12;
+
+/**
+ * Total unpaid rent for a lease across every period whose due date has
+ * passed, from lease start (capped at 12 months back) to today.
+ * BOUNCED and PENDING_CHEQUE payments do not count as collected.
+ */
+export function computeLeaseArrears(
+  lease: LeaseLike & { startDate: Date; endDate: Date },
+  payments: PaymentLike[],
+  today: Date
+): LeaseArrears {
+  const day = startOfDay(today);
+  const unpaidPeriods: Period[] = [];
+  let total = 0;
+
+  // Start from the later of: lease start period, lookback cap
+  const cap = new Date(day);
+  cap.setMonth(cap.getMonth() - ARREARS_LOOKBACK_MONTHS);
+  const from = lease.startDate > cap ? lease.startDate : cap;
+
+  const cursor = { year: from.getFullYear(), month: from.getMonth() + 1 };
+  const last = { year: day.getFullYear(), month: day.getMonth() + 1 };
+
+  while (cursor.year < last.year || (cursor.year === last.year && cursor.month <= last.month)) {
+    const period: Period = { year: cursor.year, month: cursor.month };
+    if (leaseCoversPeriod(lease, period)) {
+      const dueDate = dueDateFor(period, lease.rentDueDay);
+      if (dueDate < day) {
+        const paid = payments
+          .filter(
+            (p) =>
+              p.periodYear === period.year && p.periodMonth === period.month && p.status === 'PAID'
+          )
+          .reduce((s, p) => s + p.amountBaisa, 0);
+        const remaining = lease.monthlyRentBaisa - paid;
+        if (remaining > 0) {
+          total += remaining;
+          unpaidPeriods.push(period);
+        }
+      }
+    }
+    cursor.month += 1;
+    if (cursor.month > 12) {
+      cursor.month = 1;
+      cursor.year += 1;
+    }
+  }
+
+  const first = unpaidPeriods[0];
+  const daysLate = first ? Math.max(0, daysBetween(dueDateFor(first, lease.rentDueDay), day)) : 0;
+  return { totalArrearsBaisa: total, unpaidPeriods, daysLate };
+}
+
 /** Is the lease active during any part of the given period? */
 export function leaseCoversPeriod(
   lease: { startDate: Date; endDate: Date },

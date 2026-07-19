@@ -1,0 +1,46 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { useFormState } from 'react-dom';
+import { Field, FormMessage, SubmitButton } from '@/components/form';
+import { idleState } from '@/lib/action-state';
+import { updateProfileAction } from '@/server/actions/settings-actions';
+
+export function ProfileForm({
+  values,
+  email
+}: {
+  values: { name: string; phone: string };
+  email: string;
+}) {
+  const t = useTranslations();
+  const [state, formAction] = useFormState(updateProfileAction, idleState);
+  return (
+    <form action={formAction} className="space-y-4" noValidate>
+      <FormMessage state={state} />
+      <Field label={t('auth.fields.email')} htmlFor="email-display">
+        <input id="email-display" className="input bg-slate-50" disabled value={email} dir="ltr" />
+      </Field>
+      <Field label={t('auth.fields.fullName')} htmlFor="name" error={state.fieldErrors?.name}>
+        <input id="name" name="name" className="input" required defaultValue={values.name} />
+      </Field>
+      <Field
+        label={t('auth.fields.phone')}
+        htmlFor="phone"
+        error={state.fieldErrors?.phone}
+        hint={t('auth.fields.phoneHint')}
+      >
+        <input
+          id="phone"
+          name="phone"
+          type="tel"
+          className="input"
+          required
+          defaultValue={values.phone}
+          dir="ltr"
+        />
+      </Field>
+      <SubmitButton>{t('common.save')}</SubmitButton>
+    </form>
+  );
+}
