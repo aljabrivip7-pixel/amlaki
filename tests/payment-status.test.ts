@@ -62,6 +62,13 @@ describe('getLeasePeriodStatus', () => {
     const s = getLeasePeriodStatus(lease, [paid(200_000, 'BOUNCED')], period, new Date(2026, 6, 25));
     expect(s.state).toBe('LATE');
   });
+
+  it('is not late when the due day precedes the lease start (mid-month move-in)', () => {
+    const newLease = { ...lease, startDate: new Date(2026, 6, 20) };
+    const s = getLeasePeriodStatus(newLease, [], period, new Date(2026, 6, 20));
+    expect(s.state).toBe('UPCOMING');
+    expect(s.daysLate).toBe(0);
+  });
 });
 
 describe('computeLeaseArrears', () => {

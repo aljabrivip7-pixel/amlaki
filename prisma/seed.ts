@@ -308,6 +308,15 @@ async function main() {
     });
   }
 
+  /** Pay every month from `fromMonthsAgo` down to 0, skipping listed offsets. */
+  function fullRange(fromMonthsAgo: number, skip: number[] = []): number[] {
+    const list: number[] = [];
+    for (let m = fromMonthsAgo; m >= 0; m--) {
+      if (!skip.includes(m)) list.push(m);
+    }
+    return list;
+  }
+
   async function payMonths(leaseId: string, rent: number, monthsAgoList: number[], method = 'CASH') {
     for (const monthsAgo of monthsAgoList) {
       const pDate = addMonths(today, -monthsAgo);
@@ -326,15 +335,16 @@ async function main() {
     }
   }
 
-  // 1) PAID this month (safa 101 — Ahmed)
+  // 1) PAID this month (safa 101 — Ahmed): every period covered
   const l1 = await createLease({ unit: unitOf(safa, '101'), tenant: tenantAt(0), startMonthsAgo: 5, rentDueDay: 1, muni: true });
-  await payMonths(l1.id, unitOf(safa, '101').rent, [0, 1, 2, 3], 'BANK_TRANSFER');
+  await payMonths(l1.id, unitOf(safa, '101').rent, fullRange(5), 'BANK_TRANSFER');
 
-  // 2) 15 days LATE (safa 102 — Khalid): paid previous months, not the late one
+  // 2) exactly 15 days LATE (safa 102 — Khalid): only the lateDue period unpaid
+  const lateInCurrentMonth = lateDue.getMonth() === today.getMonth() && lateDue.getFullYear() === today.getFullYear();
   const l2 = await createLease({ unit: unitOf(safa, '102'), tenant: tenantAt(1), startMonthsAgo: 6, rentDueDay: lateDueDay });
-  await payMonths(l2.id, unitOf(safa, '102').rent, [1, 2, 3].map((m) => m + (lateDue.getMonth() === today.getMonth() ? 0 : 1)));
+  await payMonths(l2.id, unitOf(safa, '102').rent, fullRange(6, lateInCurrentMonth ? [0] : [1, 0]));
 
-  // 3) DUE SOON (safa 201 — Fatima) — or paid if month-end edge
+  // 3) DUE SOON (safa 201 — Fatima) — or fully paid on month-end edge days
   const l3 = await createLease({
     unit: unitOf(safa, '201'),
     tenant: tenantAt(2),
@@ -342,11 +352,11 @@ async function main() {
     rentDueDay: soonDueDay ?? 1,
     muni: true
   });
-  await payMonths(l3.id, unitOf(safa, '201').rent, soonDueDay ? [1, 2, 3] : [0, 1, 2, 3]);
+  await payMonths(l3.id, unitOf(safa, '201').rent, fullRange(4, soonDueDay ? [0] : []));
 
-  // 4) Post-dated CHEQUES (safa 202 — Irfan): paid history + cheque due in 4 days + one further out
+  // 4) Post-dated CHEQUES (safa 202 — Irfan): history paid, current covered by cheque
   const l4 = await createLease({ unit: unitOf(safa, '202'), tenant: tenantAt(3), startMonthsAgo: 3, rentDueDay: 5 });
-  await payMonths(l4.id, unitOf(safa, '202').rent, [1, 2]);
+  await payMonths(l4.id, unitOf(safa, '202').rent, fullRange(3, [0]));
   const chequeMonth = period(today);
   await db.payment.create({
     data: {
@@ -380,7 +390,7 @@ async function main() {
 
   // 5) BOUNCED cheque + still late (lulua 1 — Anil)
   const l5 = await createLease({ unit: unitOf(lulua, '1'), tenant: tenantAt(4), startMonthsAgo: 5, rentDueDay: Math.min(Math.max(dayOfMonth - 6, 1), 28) });
-  await payMonths(l5.id, unitOf(lulua, '1').rent, [1, 2, 3]);
+  await payMonths(l5.id, unitOf(lulua, '1').rent, fullRange(5, [0]));
   await db.payment.create({
     data: {
       ownerId: owner1.id,
@@ -399,19 +409,19 @@ async function main() {
 
   // 6) Lease EXPIRING in 40 days, fully paid (lulua 2 — Saeed)
   const l6 = await createLease({ unit: unitOf(lulua, '2'), tenant: tenantAt(5), startMonthsAgo: 11, endInDays: 40, rentDueDay: 1, muni: true });
-  await payMonths(l6.id, unitOf(lulua, '2').rent, [0, 1, 2, 3], 'BANK_TRANSFER');
+  await payMonths(l6.id, unitOf(lulua, '2').rent, fullRange(11), 'BANK_TRANSFER');
 
   // 7) Paid, ordinary (lulua 3 — Joseph)
   const l7 = await createLease({ unit: unitOf(lulua, '3'), tenant: tenantAt(6), startMonthsAgo: 2, rentDueDay: 1 });
-  await payMonths(l7.id, unitOf(lulua, '3').rent, [0, 1]);
+  await payMonths(l7.id, unitOf(lulua, '3').rent, fullRange(2));
 
   // 8) Shop, paid (noor S1 — Badr)
   const l8 = await createLease({ unit: unitOf(noor, 'S1'), tenant: tenantAt(7), startMonthsAgo: 8, rentDueDay: 1, muni: true });
-  await payMonths(l8.id, unitOf(noor, 'S1').rent, [0, 1, 2], 'BANK_TRANSFER');
+  await payMonths(l8.id, unitOf(noor, 'S1').rent, fullRange(8), 'BANK_TRANSFER');
 
-  // 9) Office, 40+ days late — 2 unpaid periods (noor O1 — Ravi)
+  // 9) Office, over a month late — 2 unpaid periods (noor O1 — Ravi)
   const l9 = await createLease({ unit: unitOf(noor, 'O1'), tenant: tenantAt(9), startMonthsAgo: 6, rentDueDay: Math.min(dayOfMonth, 28) === 28 ? 27 : Math.min(dayOfMonth, 27) });
-  await payMonths(l9.id, unitOf(noor, 'O1').rent, [2, 3, 4]);
+  await payMonths(l9.id, unitOf(noor, 'O1').rent, fullRange(6, [1, 0]));
 
   // Past ENDED lease (safa 301's former tenant Maryam ended, unit now vacant)
   const endedLease = await db.lease.create({
@@ -500,7 +510,8 @@ async function main() {
     data: {
       userId: owner1User.id,
       type: 'RENT_LATE',
-      dedupeKey: `seed:RENT_LATE:${l2.id}`,
+      // Same key the lazy generator would use, so no duplicate appears
+      dedupeKey: `RENT_LATE:${l2.id}:${today.getFullYear()}-${today.getMonth() + 1}`,
       params: JSON.stringify({
         unit: '102',
         building: 'بناية الصفا',
@@ -514,7 +525,7 @@ async function main() {
     data: {
       userId: owner1User.id,
       type: 'LEASE_EXPIRING',
-      dedupeKey: `seed:LEASE_EXPIRING:${l6.id}`,
+      dedupeKey: `LEASE_EXPIRING:${l6.id}`,
       params: JSON.stringify({
         unit: '2',
         building: 'بناية اللؤلؤة',

@@ -167,6 +167,29 @@
       "waterAccountNo": "Water account no."
     }
   },
+  "tenants": {
+    "title": "Tenants",
+    "add": "Add tenant",
+    "addFirst": "Add your first tenant",
+    "edit": "Edit tenant",
+    "searchPlaceholder": "Search by name or phone...",
+    "noResults": "No results matching \"{q}\".",
+    "emptyTitle": "No tenants yet",
+    "emptyBody": "Add your tenants to link them to leases and track their payments.",
+    "noActiveLease": "No active lease",
+    "infoTitle": "Tenant details",
+    "leasesTitle": "Leases",
+    "noLeases": "No leases for this tenant.",
+    "startLeaseNow": "Create a lease right after saving (on a vacant unit)",
+    "fields": {
+      "fullName": "Full name",
+      "phone": "Phone (WhatsApp)",
+      "nationality": "Nationality",
+      "idNumber": "Civil ID / passport no.",
+      "email": "Email (optional)",
+      "idCopy": "ID / passport copy"
+    }
+  },
   "status": {
     "paid": "Paid",
     "dueSoon": "Due soon",

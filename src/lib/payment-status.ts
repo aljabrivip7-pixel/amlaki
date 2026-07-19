@@ -10,6 +10,8 @@ export type LeasePeriodState = 'PAID' | 'PENDING_CHEQUE' | 'DUE_SOON' | 'LATE' |
 export interface LeaseLike {
   monthlyRentBaisa: number;
   rentDueDay: number; // 1–28
+  /** When provided, periods whose due date precedes the lease start are not late. */
+  startDate?: Date;
 }
 
 export interface PaymentLike {
@@ -64,6 +66,12 @@ export function getLeasePeriodStatus(
     return { state: 'PENDING_CHEQUE', daysLate: 0, ...base };
   }
 
+  // A due day that falls before the lease even started is not "late" —
+  // the first month's rent is due at move-in, not retroactively.
+  if (lease.startDate && dueDate < startOfDay(lease.startDate)) {
+    return { state: 'UPCOMING', daysLate: 0, ...base };
+  }
+
   const daysUntilDue = daysBetween(startOfDay(today), dueDate);
   if (daysUntilDue < 0) {
     return { state: 'LATE', daysLate: -daysUntilDue, ...base };
@@ -111,7 +119,7 @@ export function computeLeaseArrears(
     const period: Period = { year: cursor.year, month: cursor.month };
     if (leaseCoversPeriod(lease, period)) {
       const dueDate = dueDateFor(period, lease.rentDueDay);
-      if (dueDate < day) {
+      if (dueDate < day && dueDate >= startOfDay(lease.startDate)) {
         const paid = payments
           .filter(
             (p) =>
