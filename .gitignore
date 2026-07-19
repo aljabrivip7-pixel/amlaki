@@ -1,0 +1,21 @@
+node_modules/
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# local env
+.env
+.env.local
+
+# database
+prisma/*.db
+prisma/*.db-journal
+
+# uploads (user files)
+uploads/
+
+# misc
+.DS_Store
+npm-debug.log*

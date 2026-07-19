@@ -1,0 +1,269 @@
+// Amlaki — property management platform
+//
+// NOTE ON ENUMS: SQLite (local dev) does not support Prisma enums, so every
+// enum-like field is a String validated by Zod + typed constants in
+// src/lib/enums.ts. This keeps the schema 100% portable: switching to
+// Postgres only requires changing `provider` and DATABASE_URL.
+//
+// NOTE ON MONEY: all amounts are integers in baisa (1 OMR = 1000 baisa).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Identity & auth
+// ---------------------------------------------------------------------------
+
+model User {
+  id                 String    @id @default(cuid())
+  role               String // ADMIN | OWNER
+  name               String
+  email              String    @unique
+  phone              String? // E.164, e.g. +96891234567
+  passwordHash       String
+  mustChangePassword Boolean   @default(false)
+  locale             String    @default("ar") // ar | en
+  status             String    @default("ACTIVE") // ACTIVE | SUSPENDED
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  ownerProfile  OwnerProfile?
+  sessions      Session[]
+  resetTokens   PasswordResetToken[]
+  notifications Notification[]
+  auditActions  AuditLog[]           @relation("AuditActor")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+// ---------------------------------------------------------------------------
+// Owner (landlord customer) + subscription
+// ---------------------------------------------------------------------------
+
+model OwnerProfile {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  subscription Subscription?
+  buildings    Building[]
+  tenants      Tenant[]
+  leases       Lease[]
+  payments     Payment[]
+}
+
+model Plan {
+  id                String  @id @default(cuid())
+  code              String  @unique // TRIAL | BASIC | STANDARD | PRO
+  nameAr            String
+  nameEn            String
+  monthlyPriceBaisa Int
+  maxBuildings      Int? // null = unlimited
+  maxUnits          Int? // null = unlimited
+  features          String  @default("{}") // JSON string (portable across SQLite/Postgres)
+  isTrial           Boolean @default(false)
+  active            Boolean @default(true)
+  sortOrder         Int     @default(0)
+
+  subscriptions Subscription[]
+}
+
+model Subscription {
+  id            String       @id @default(cuid())
+  ownerId       String       @unique
+  owner         OwnerProfile @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  planId        String
+  plan          Plan         @relation(fields: [planId], references: [id])
+  startDate     DateTime
+  endDate       DateTime
+  // Stored status is a cache; effective status is always computed from dates
+  // (see src/lib/subscription.ts). TRIAL | ACTIVE | GRACE | FROZEN
+  status        String       @default("TRIAL")
+  renewalMethod String       @default("MANUAL") // MANUAL | AUTO (gateway later)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+}
+
+// ---------------------------------------------------------------------------
+// Property domain
+// ---------------------------------------------------------------------------
+
+model Building {
+  id        String       @id @default(cuid())
+  ownerId   String
+  owner     OwnerProfile @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name      String
+  wilayat   String // region / wilayat, e.g. "صحار"
+  address   String?
+  floors    Int?
+  type      String       @default("RESIDENTIAL") // RESIDENTIAL | COMMERCIAL | MIXED
+  photoPath String?
+  notes     String?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  units Unit[]
+
+  @@index([ownerId])
+}
+
+model Unit {
+  id                  String   @id @default(cuid())
+  buildingId          String
+  building            Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  unitNumber          String
+  floor               String?
+  type                String   @default("OTHER") // STUDIO | BR1 | BR2 | BR3 | SHOP | OFFICE | OTHER
+  monthlyRentBaisa    Int
+  status              String   @default("VACANT") // VACANT | OCCUPIED
+  electricityAccountNo String?
+  waterAccountNo      String?
+  notes               String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  leases Lease[]
+
+  @@unique([buildingId, unitNumber])
+  @@index([buildingId])
+}
+
+model Tenant {
+  id          String       @id @default(cuid())
+  ownerId     String
+  owner       OwnerProfile @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  fullName    String
+  phone       String // E.164 (+968...) — used for WhatsApp links
+  nationality String?
+  idNumber    String? // civil ID or passport
+  email       String?
+  idCopyPath  String?
+  idCopyName  String?
+  notes       String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  leases Lease[]
+
+  @@index([ownerId])
+}
+
+model Lease {
+  id                   String       @id @default(cuid())
+  // ownerId denormalized for structural tenant isolation + simple queries
+  ownerId              String
+  owner                OwnerProfile @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  unitId               String
+  unit                 Unit         @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  tenantId             String
+  tenant               Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  startDate            DateTime
+  endDate              DateTime
+  // Copied from the unit at lease creation so rent history survives price changes
+  monthlyRentBaisa     Int
+  rentDueDay           Int // 1–28
+  securityDepositBaisa Int          @default(0)
+  status               String       @default("ACTIVE") // ACTIVE | ENDED | TERMINATED
+  // Municipality registration (Oman)
+  muniRegistered       Boolean      @default(false)
+  muniRegistrationNo   String?
+  muniRegistrationDate DateTime?
+  muniFeeBaisa         Int?
+  contractPath         String?
+  contractName         String?
+  notes                String?
+  endedAt              DateTime?
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+
+  payments Payment[]
+
+  @@index([ownerId])
+  @@index([unitId])
+  @@index([tenantId])
+}
+
+model Payment {
+  id           String       @id @default(cuid())
+  ownerId      String
+  owner        OwnerProfile @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  leaseId      String
+  lease        Lease        @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+  amountBaisa  Int
+  periodYear   Int
+  periodMonth  Int // 1–12
+  paidAt       DateTime
+  method       String // CASH | BANK_TRANSFER | CHEQUE
+  reference    String? // receipt / transfer reference
+  chequeBank   String?
+  chequeNumber String?
+  chequeDate   DateTime?
+  status       String       @default("PAID") // PAID | PENDING_CHEQUE | BOUNCED
+  notes        String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@index([ownerId])
+  @@index([leaseId])
+  @@index([ownerId, periodYear, periodMonth])
+}
+
+// ---------------------------------------------------------------------------
+// Notifications & audit
+// ---------------------------------------------------------------------------
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String // RENT_DUE_SOON | RENT_LATE | LEASE_EXPIRING | CHEQUE_DUE | SUBSCRIPTION_EXPIRING
+  // Rendered through translation files; params is a JSON string of values
+  params    String    @default("{}")
+  // Prevents duplicate notifications for the same event/period
+  dedupeKey String?   @unique
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorUserId String
+  actor       User     @relation("AuditActor", fields: [actorUserId], references: [id])
+  action      String // e.g. OWNER_CREATED, SUBSCRIPTION_RENEWED, OWNER_SUSPENDED...
+  targetType  String
+  targetId    String
+  meta        String   @default("{}") // JSON string
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}
