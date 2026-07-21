@@ -32,13 +32,5 @@ export const env = {
   },
   get uploadsDir() {
     return process.env.UPLOADS_DIR ?? './uploads';
-  },
-  /** Shared secret for the Google Forms maintenance webhook. */
-  get maintenanceWebhookSecret() {
-    return process.env.GOOGLE_FORMS_MAINTENANCE_WEBHOOK_SECRET ?? '';
-  },
-  /** Default country code applied to bare local phone numbers (Oman). */
-  get defaultCountryCode() {
-    return process.env.DEFAULT_COUNTRY_CODE ?? '+968';
   }
 };

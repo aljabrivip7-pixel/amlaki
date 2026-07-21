@@ -35,9 +35,9 @@ export default async function OwnerLayout({ children }: { children: ReactNode })
     );
   }
 
-  // Maintenance sidebar badge = new reports + items needing manual linking
+  // Maintenance sidebar badge = new reports awaiting scheduling
   const maint = await getMaintenanceCounts(ctx).catch(() => null);
-  const maintBadge = maint ? maint.newCount + maint.needsReview : 0;
+  const maintBadge = maint ? maint.newCount : 0;
 
   const groups = [
     {

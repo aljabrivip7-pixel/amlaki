@@ -304,46 +304,33 @@
   },
   "maintenance": {
     "title": "Maintenance Operations Center",
-    "subtitle": "Maintenance reports from your Google Form, tracked through to closure",
+    "subtitle": "Requests from your public request page, tracked through to closure",
     "ticketTitle": "Maintenance ticket {number}",
     "noPhone": "No valid phone number",
-    "openTicket": "Open ticket",
     "backToList": "All tickets",
     "savedNote": "Changes saved. ✓",
-    "linkedNote": "Ticket links updated. ✓",
     "empty": "No matching tickets.",
     "emptyTitle": "No maintenance tickets yet",
-    "emptyBody": "Reports submitted through your Google Form appear here automatically. Set up the form from the settings page.",
+    "emptyBody": "Share your maintenance request link with tenants and their reports will appear here automatically.",
     "cards": {
-      "new": "New reports",
+      "new": "New requests",
       "inProgress": "In progress",
-      "waiting": "Waiting on action",
       "completedThisMonth": "Completed this month",
-      "needsReview": "Need linking review"
+      "needsScheduling": "Needs scheduling"
     },
     "columns": {
       "ticket": "Ticket",
-      "submittedAt": "Submitted",
       "reporter": "Reporter",
-      "phone": "Phone",
       "building": "Building",
-      "unit": "Unit",
       "issueType": "Issue type",
       "visitTime": "Preferred time",
-      "status": "Status",
-      "linking": "Linking",
-      "assignee": "Assignee",
-      "actions": "Actions"
+      "status": "Status"
     },
     "filters": {
       "search": "Search by ticket, name, or phone",
       "allBuildings": "All buildings",
       "allStatuses": "All statuses",
-      "allLinking": "All linking states",
       "allIssueTypes": "All types",
-      "assignee": "Assignee",
-      "from": "From date",
-      "to": "To date",
       "apply": "Filter",
       "clear": "Clear"
     },
@@ -371,162 +358,95 @@
     "fields": {
       "reporterName": "Name",
       "phone": "Phone",
-      "source": "Source",
       "submittedAt": "Submitted at",
-      "linkedBuilding": "Linked building",
-      "linkedUnit": "Linked unit",
-      "linkedTenant": "Linked tenant",
-      "linkedLease": "Linked lease",
-      "submittedBuilding": "Submitted building value",
-      "submittedUnit": "Submitted unit value",
+      "linkedBuilding": "Building",
+      "linkedUnit": "Unit",
+      "linkedTenant": "Tenant",
       "issueType": "Issue type",
       "issueDescription": "Details",
-      "photo": "Issue photo",
+      "photo": "Issue photos",
       "visitTime": "Preferred visit time",
-      "assignee": "Assignee",
-      "appointment": "Confirmed appointment",
-      "status": "Status",
-      "priority": "Priority",
       "cost": "Cost",
-      "costResponsibility": "Cost responsibility",
-      "internalNotes": "Internal notes",
-      "resolutionNotes": "Resolution notes"
-    },
-    "sources": {
-      "google_forms": "Google Form",
-      "manual": "Manual entry",
-      "tenant_portal": "Tenant portal",
-      "staff": "Staff"
+      "costNotes": "Cost notes (contractor / work done)",
+      "completedAt": "Completed at"
     },
     "issueTypes": {
       "PLUMBING": "Plumbing",
       "ELECTRICAL": "Electrical",
-      "AC": "AC & cooling",
-      "APPLIANCES": "Appliances",
-      "CARPENTRY": "Carpentry",
-      "PAINTING": "Painting",
-      "ELEVATOR": "Elevator",
-      "CLEANING": "Cleaning",
-      "PEST": "Pest control",
-      "SECURITY": "Security",
+      "AC": "AC",
+      "STRUCTURAL": "Structural",
+      "PEST": "Pest",
       "OTHER": "Other"
     },
     "statuses": {
       "new": "New",
-      "under_review": "Under review",
-      "assigned": "Assigned",
-      "appointment_scheduled": "Appointment set",
-      "waiting_for_tenant": "Waiting for tenant",
-      "waiting_for_approval": "Waiting for approval",
-      "waiting_for_parts": "Waiting for parts",
+      "scheduled": "Scheduled",
       "in_progress": "In progress",
       "completed": "Completed",
-      "closed": "Closed",
       "cancelled": "Cancelled"
     },
-    "linking": {
-      "linked": "Linked",
-      "partially_linked": "Partially linked",
-      "needs_review": "Needs review",
-      "unlinked": "Unlinked",
-      "warning": "Some of this report's data could not be linked automatically — please review it."
-    },
-    "priorities": {
-      "normal": "Normal",
-      "urgent": "Urgent",
-      "emergency": "Emergency"
-    },
-    "costResponsibilities": {
-      "owner": "Owner",
-      "tenant": "Tenant",
-      "management_company": "Management company",
-      "shared_building_expense": "Shared building expense",
-      "pending_decision": "Pending decision"
-    },
     "photo": {
-      "open": "Open attachment",
-      "none": "No photo attached",
-      "driveNote": "Opening the file may require Google Drive access. If it can't be opened, ask the reporter to share the photo."
+      "open": "Open photo",
+      "none": "No photos attached"
     },
     "actions": {
       "whatsapp": "Contact via WhatsApp",
-      "assign": "Assign",
-      "assignTitle": "Assign to an employee/technician",
-      "assigneePlaceholder": "Employee or technician name",
       "changeStatus": "Change status",
       "changeStatusTitle": "Change ticket status",
-      "scheduleAppointment": "Confirm appointment",
-      "addNote": "Add note",
-      "notePlaceholder": "Write an internal note...",
-      "setCost": "Record cost",
-      "setCostResponsibility": "Set cost responsibility",
-      "reviewLinking": "Review linking",
-      "manualLink": "Manual linking",
-      "removeLink": "Remove link",
-      "removeLinkConfirm": "Remove the building, unit, and tenant links from this ticket?",
+      "setCost": "Cost",
+      "costNotesPlaceholder": "Contractor name and what was done",
       "save": "Save",
       "noChange": "No actions available for this status."
     },
-    "manualLink": {
-      "title": "Manually link this ticket",
-      "intro": "Choose the building, then the correct unit. Only units in the selected building are shown.",
-      "submittedBuilding": "Submitted building",
-      "submittedUnit": "Submitted unit",
-      "chooseBuilding": "Choose building",
-      "chooseUnit": "Choose unit",
-      "chooseTenant": "Choose tenant",
-      "activeTenant": "Current tenant (active lease)",
-      "noActiveTenant": "No active-lease tenant for this unit",
-      "noUnits": "No units in this building",
-      "confirm": "Save link",
-      "cancel": "Cancel"
-    },
     "activity": {
       "system": "System",
-      "RECEIVED": "Report received from Google Form",
-      "BUILDING_LINKED_AUTO": "Building linked automatically",
-      "UNIT_LINKED_AUTO": "Unit linked automatically",
-      "TENANT_LINKED_AUTO": "Tenant linked automatically",
-      "AUTO_LINK_FAILED": "Automatic linking could not be completed",
-      "ASSIGNED": "Assigned to {assignee}",
+      "RECEIVED": "Request received from the public request page",
       "STATUS_CHANGED": "Status changed from {from} to {to}",
-      "APPOINTMENT_SCHEDULED": "Appointment confirmed",
-      "NOTE_ADDED": "Internal note added",
       "COST_SET": "Cost recorded",
-      "COST_RESPONSIBILITY_CHANGED": "Cost responsibility set",
-      "LINK_CORRECTED": "Property link corrected manually",
-      "LINK_REMOVED": "Property link removed",
       "COMPLETED": "Ticket completed",
-      "CLOSED": "Ticket closed",
       "CANCELLED": "Ticket cancelled"
     },
     "errors": {
-      "invalidTransition": "That status change is not allowed from the current status.",
-      "unitNeedsBuilding": "Choose a building before choosing a unit.",
-      "unitNotInBuilding": "The selected unit does not belong to the selected building."
+      "invalidTransition": "That status change is not allowed from the current status."
     },
-    "settings": {
-      "title": "Maintenance form settings",
-      "subtitle": "Copy these dropdown options into your Google Form so automatic linking stays accurate.",
-      "webhookTitle": "Webhook URL",
-      "webhookNote": "Use this path in your Google Apps Script. It requires a secret header that is not shown here for security.",
-      "buildingsTitle": "Building options",
-      "buildingsHelp": "Copy these into the form's \"Building\" question (type: dropdown).",
-      "unitsTitle": "Unit options",
-      "unitsHelp": "Copy these into the form's \"Unit\" question.",
-      "filterBuilding": "Filter units by building",
-      "copyBuildings": "Copy building options",
-      "copyUnits": "Copy unit options",
+    "linkPanel": {
+      "title": "Maintenance request link",
+      "subtitle": "Share it with your tenants or print the QR code for the building lobby",
+      "urlLabel": "Public link",
+      "copy": "Copy",
       "copied": "Copied ✓",
-      "idWarning": "The identifier before the \"|\" is used for automatic linking — do not edit it. Changing it in the form can break linking.",
-      "noBuildings": "Add buildings and units first so form options can be generated.",
-      "setupGuide": "The full setup guide is in GOOGLE_FORMS_MAINTENANCE_SETUP.md in the project.",
-      "formFields": "Required form fields: name, phone, building, unit, issue type, issue photo, preferred visit time, (optional) issue details."
+      "open": "Open",
+      "qrAlt": "QR code for the maintenance request page",
+      "hint": "Any tenant who opens this link can submit a maintenance request without logging in."
+    },
+    "public": {
+      "title": "Maintenance request",
+      "intro": "Fill in the details below and we'll be in touch to arrange a visit.",
+      "unavailable": "This maintenance request service is temporarily unavailable. Please try again later.",
+      "notFound": "Page not found.",
+      "fields": {
+        "name": "Full name",
+        "phone": "Phone number",
+        "building": "Building",
+        "unit": "Unit",
+        "issueType": "Issue type",
+        "description": "Describe the issue",
+        "preferredTime": "Preferred visit time",
+        "preferredTimePlaceholder": "e.g. mornings after 9",
+        "photos": "Issue photos (optional)",
+        "photosHint": "Up to 3 photos, max 10 MB each"
+      },
+      "chooseBuilding": "Choose building",
+      "chooseUnit": "Choose unit",
+      "submit": "Submit request",
+      "poweredBy": "Powered by Amlaki property management",
+      "successTitle": "Your request was received",
+      "successBody": "We'll be in touch. Reference:",
+      "another": "Submit another request"
     },
     "dashboard": {
-      "openCard": "Open maintenance",
-      "newAttention": "New maintenance reports awaiting review",
-      "reviewAttention": "Maintenance reports needing manual linking",
+      "openCard": "Open requests",
+      "newAttention": "New maintenance requests awaiting scheduling",
       "quickLink": "Open maintenance center"
     }
   },
@@ -559,10 +479,6 @@
       "MAINTENANCE_NEW": {
         "title": "New maintenance report",
         "body": "A new maintenance report {ticket} was submitted by {name}."
-      },
-      "MAINTENANCE_NEEDS_REVIEW": {
-        "title": "Maintenance report needs review",
-        "body": "Maintenance report {ticket} from {name} needs manual linking review."
       }
     }
   },
@@ -577,6 +493,100 @@
       "collected": "Collected",
       "outstanding": "Outstanding",
       "occupancy": "Occupancy"
+    },
+    "subtitle": "Detailed per-building reports: maintenance and overall performance",
+    "backToHub": "All reports",
+    "pickBuilding": "Choose a building and date range to view the report.",
+    "needBuildingTitle": "No buildings yet",
+    "needBuildingBody": "Add a building first to view reports.",
+    "addBuilding": "Add building",
+    "brand": "Amlaki — property management",
+    "hub": {
+      "building": {
+        "title": "Building performance report",
+        "body": "Occupancy, rent, maintenance and net in one report."
+      },
+      "maintenance": {
+        "title": "Maintenance report",
+        "body": "Request counts and costs by type and month."
+      },
+      "collection": {
+        "title": "Monthly collection summary",
+        "body": "Collected, outstanding and occupancy per building."
+      }
+    },
+    "header": {
+      "building": "Building",
+      "owner": "Owner",
+      "period": "Period",
+      "generated": "Generated"
+    },
+    "controls": {
+      "building": "Building",
+      "chooseBuilding": "Choose building",
+      "range": "Period",
+      "month": "This month",
+      "year": "This year",
+      "custom": "Custom range",
+      "from": "From",
+      "to": "To",
+      "apply": "View report"
+    },
+    "maintenance": {
+      "total": "Total requests",
+      "completed": "Completed",
+      "totalCost": "Total cost",
+      "avgCost": "Average cost",
+      "byStatus": "By status",
+      "byType": "By issue type",
+      "costPerMonth": "Cost per month",
+      "costByType": "Cost breakdown by type",
+      "itemized": "Itemized requests",
+      "noData": "No data for this period.",
+      "cols": {
+        "type": "Type",
+        "count": "Count",
+        "totalCost": "Total cost",
+        "ticket": "Ticket",
+        "unit": "Unit",
+        "submitted": "Submitted",
+        "completed": "Completed",
+        "cost": "Cost",
+        "notes": "Notes"
+      }
+    },
+    "building": {
+      "occupancy": "Occupancy",
+      "occupancyRate": "Occupancy rate",
+      "vacant": "Vacant units",
+      "vacancyDays": "Vacancy days lost",
+      "leasing": "Leasing",
+      "newLeases": "New leases in period",
+      "endedLeases": "Ended leases in period",
+      "expiring60": "Expiring within 60 days",
+      "financial": "Financial summary",
+      "rentCollected": "Rent collected",
+      "arrears": "Arrears",
+      "collectionRate": "Collection rate",
+      "maintenanceCost": "Maintenance cost",
+      "net": "Net",
+      "netNote": "Net = rent collected − maintenance cost (a simple figure — no taxes or depreciation).",
+      "rentByMonth": "Rent by month",
+      "billed": "Billed",
+      "unitSummary": "Unit summary",
+      "payment": {
+        "paid": "Paid",
+        "partial": "Partial",
+        "none": "Unpaid"
+      },
+      "cols": {
+        "unit": "Unit",
+        "tenant": "Tenant",
+        "status": "Status",
+        "rent": "Rent",
+        "payment": "Payment",
+        "maintenance": "Maintenance (count · cost)"
+      }
     }
   },
   "settings": {

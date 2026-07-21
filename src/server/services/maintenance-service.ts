@@ -1,52 +1,48 @@
-// Owner-facing maintenance operations. Every query is filtered by
-// ctx.owner.id — tickets are attributed to an owner via their building, so
-// tenant isolation is structural. Orphan tickets (ownerId null) are never
-// visible here; they are surfaced only in the platform-admin review queue.
+// Maintenance operations. Owner reads/mutations are filtered by ctx.owner.id.
+// Public creation is scoped by the owner resolved from the page slug — the
+// building/unit are chosen from that owner's own list, so there is no ambiguity.
 
 import type { Prisma } from '@prisma/client';
 import {
   canTransitionMaintenance,
   MAINTENANCE_OPEN_STATUSES,
-  MAINTENANCE_WAITING_STATUSES,
-  type MaintenanceCostResponsibility,
-  type MaintenanceLinkingStatus,
+  MAINTENANCE_STATUS_TIMESTAMP,
   type MaintenanceStatus
 } from '@/lib/enums';
+import { normalizePhone } from '@/lib/phone';
 import type { OwnerContext } from '../auth/guards';
 import { db } from '../db';
 import { AppError, NotFoundError } from '../errors';
-import { logMaintenanceActivity } from './maintenance-core';
+import { logMaintenanceActivity, nextTicketNumber, notifyOwnerNewMaintenance } from './maintenance-core';
 
 const PAGE_SIZE = 20;
 
-// --- reads ----------------------------------------------------------------
+// --- owner reads ----------------------------------------------------------
 
 export async function getMaintenanceCounts(ctx: OwnerContext) {
   const now = new Date();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
   const base = { ownerId: ctx.owner.id };
 
-  const [newCount, inProgress, waiting, completedThisMonth, needsReview, open] = await Promise.all([
+  const [newCount, inProgress, scheduled, completedThisMonth, open] = await Promise.all([
     db.maintenanceRequest.count({ where: { ...base, status: 'new' } }),
     db.maintenanceRequest.count({ where: { ...base, status: 'in_progress' } }),
-    db.maintenanceRequest.count({ where: { ...base, status: { in: [...MAINTENANCE_WAITING_STATUSES] } } }),
+    db.maintenanceRequest.count({ where: { ...base, status: 'scheduled' } }),
     db.maintenanceRequest.count({
-      where: { ...base, status: { in: ['completed', 'closed'] }, completedAt: { gte: monthStart } }
+      where: { ...base, status: 'completed', completedAt: { gte: monthStart } }
     }),
-    db.maintenanceRequest.count({ where: { ...base, linkingStatus: { in: ['needs_review', 'unlinked'] } } }),
     db.maintenanceRequest.count({ where: { ...base, status: { in: [...MAINTENANCE_OPEN_STATUSES] } } })
   ]);
 
-  return { newCount, inProgress, waiting, completedThisMonth, needsReview, open };
+  // "Needs scheduling" = brand-new requests not yet actioned.
+  return { newCount, inProgress, scheduled, completedThisMonth, needsScheduling: newCount, open };
 }
 
 export interface MaintenanceFilters {
   search?: string;
   buildingId?: string;
   status?: MaintenanceStatus;
-  linkingStatus?: MaintenanceLinkingStatus;
   issueType?: string;
-  assignee?: string;
   from?: Date;
   to?: Date;
   sort?: 'newest' | 'oldest' | 'visit' | 'status' | 'building';
@@ -59,9 +55,7 @@ export async function listMaintenance(ctx: OwnerContext, filters: MaintenanceFil
     ownerId: ctx.owner.id,
     ...(filters.buildingId ? { buildingId: filters.buildingId } : {}),
     ...(filters.status ? { status: filters.status } : {}),
-    ...(filters.linkingStatus ? { linkingStatus: filters.linkingStatus } : {}),
     ...(filters.issueType ? { issueType: filters.issueType } : {}),
-    ...(filters.assignee ? { assigneeName: { contains: filters.assignee } } : {}),
     ...(filters.from || filters.to
       ? { submittedAt: { ...(filters.from ? { gte: filters.from } : {}), ...(filters.to ? { lte: filters.to } : {}) } }
       : {}),
@@ -120,211 +114,151 @@ export async function getMaintenanceRequest(ctx: OwnerContext, id: string) {
   return request;
 }
 
-/** Buildings + units for the manual-linking dialog (owner-scoped). */
-export async function getManualLinkOptions(ctx: OwnerContext) {
-  const buildings = await db.building.findMany({
-    where: { ownerId: ctx.owner.id },
-    orderBy: { name: 'asc' },
-    select: {
-      id: true,
-      name: true,
-      units: {
-        orderBy: { unitNumber: 'asc' },
-        select: {
-          id: true,
-          unitNumber: true,
-          leases: {
-            where: { status: 'ACTIVE' },
-            select: { id: true, tenant: { select: { id: true, fullName: true, phone: true } } }
-          }
-        }
-      }
-    }
-  });
-  return buildings;
-}
-
-// --- mutations (all require a writable subscription; ownership re-checked) --
+// --- owner mutations (writable subscription required by the action layer) --
 
 async function requireOwnedRequest(ctx: OwnerContext, id: string) {
-  const request = await db.maintenanceRequest.findFirst({
-    where: { id, ownerId: ctx.owner.id }
-  });
+  const request = await db.maintenanceRequest.findFirst({ where: { id, ownerId: ctx.owner.id } });
   if (!request) throw new NotFoundError();
   return request;
 }
 
-export async function changeMaintenanceStatus(
-  ctx: OwnerContext,
-  id: string,
-  to: MaintenanceStatus,
-  resolutionNotes?: string
-) {
+export async function changeMaintenanceStatus(ctx: OwnerContext, id: string, to: MaintenanceStatus) {
   const request = await requireOwnedRequest(ctx, id);
   const from = request.status as MaintenanceStatus;
   if (from === to) return;
   if (!canTransitionMaintenance(from, to)) {
     throw new AppError('maintenance.errors.invalidTransition');
   }
+  const tsField = MAINTENANCE_STATUS_TIMESTAMP[to];
   await db.$transaction(async (tx) => {
     await tx.maintenanceRequest.update({
       where: { id },
       data: {
         status: to,
-        ...(to === 'completed' ? { completedAt: new Date() } : {}),
-        ...(to === 'closed' ? { closedAt: new Date() } : {}),
-        ...(resolutionNotes ? { resolutionNotes } : {})
+        // Capture the timestamp for this status the first time it is reached.
+        ...(tsField ? { [tsField]: new Date() } : {})
       }
     });
     await logMaintenanceActivity(tx, id, 'STATUS_CHANGED', { from, to }, ctx.user.id);
     if (to === 'completed') await logMaintenanceActivity(tx, id, 'COMPLETED', {}, ctx.user.id);
-    if (to === 'closed') await logMaintenanceActivity(tx, id, 'CLOSED', {}, ctx.user.id);
     if (to === 'cancelled') await logMaintenanceActivity(tx, id, 'CANCELLED', {}, ctx.user.id);
   });
 }
 
-export async function assignMaintenance(ctx: OwnerContext, id: string, assigneeName: string) {
-  const request = await requireOwnedRequest(ctx, id);
-  await db.$transaction(async (tx) => {
-    // Assigning from "new" advances the status to "assigned" when allowed.
-    const advance = request.status === 'new' || request.status === 'under_review';
-    await tx.maintenanceRequest.update({
-      where: { id },
-      data: { assigneeName, ...(advance ? { status: 'assigned' } : {}) }
-    });
-    await logMaintenanceActivity(tx, id, 'ASSIGNED', { assignee: assigneeName }, ctx.user.id);
-    if (advance) {
-      await logMaintenanceActivity(tx, id, 'STATUS_CHANGED', { from: request.status, to: 'assigned' }, ctx.user.id);
-    }
-  });
-}
-
-export async function scheduleMaintenanceAppointment(ctx: OwnerContext, id: string, appointmentAt: Date) {
-  const request = await requireOwnedRequest(ctx, id);
-  await db.$transaction(async (tx) => {
-    const canAdvance = canTransitionMaintenance(request.status as MaintenanceStatus, 'appointment_scheduled');
-    await tx.maintenanceRequest.update({
-      where: { id },
-      data: { appointmentAt, ...(canAdvance ? { status: 'appointment_scheduled' } : {}) }
-    });
-    await logMaintenanceActivity(tx, id, 'APPOINTMENT_SCHEDULED', { at: appointmentAt.toISOString() }, ctx.user.id);
-    if (canAdvance) {
-      await logMaintenanceActivity(
-        tx,
-        id,
-        'STATUS_CHANGED',
-        { from: request.status, to: 'appointment_scheduled' },
-        ctx.user.id
-      );
-    }
-  });
-}
-
-export async function addMaintenanceNote(ctx: OwnerContext, id: string, note: string) {
-  const request = await requireOwnedRequest(ctx, id);
-  const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
-  const merged = request.internalNotes ? `${request.internalNotes}\n\n[${stamp}] ${note}` : `[${stamp}] ${note}`;
-  await db.$transaction(async (tx) => {
-    await tx.maintenanceRequest.update({ where: { id }, data: { internalNotes: merged } });
-    await logMaintenanceActivity(tx, id, 'NOTE_ADDED', {}, ctx.user.id);
-  });
-}
-
-export async function setMaintenanceCost(ctx: OwnerContext, id: string, costBaisa: number) {
+export async function setMaintenanceCost(
+  ctx: OwnerContext,
+  id: string,
+  costBaisa: number,
+  costNotes: string | null
+) {
   await requireOwnedRequest(ctx, id);
   await db.$transaction(async (tx) => {
-    await tx.maintenanceRequest.update({ where: { id }, data: { costBaisa } });
+    await tx.maintenanceRequest.update({ where: { id }, data: { costBaisa, costNotes } });
     await logMaintenanceActivity(tx, id, 'COST_SET', { costBaisa }, ctx.user.id);
   });
 }
 
-export async function setMaintenanceCostResponsibility(
-  ctx: OwnerContext,
-  id: string,
-  value: MaintenanceCostResponsibility
-) {
-  await requireOwnedRequest(ctx, id);
-  await db.$transaction(async (tx) => {
-    await tx.maintenanceRequest.update({ where: { id }, data: { costResponsibility: value } });
-    await logMaintenanceActivity(tx, id, 'COST_RESPONSIBILITY_CHANGED', { value }, ctx.user.id);
+// --- public request page --------------------------------------------------
+
+/** Resolve an owner (and writability) from the public slug. Null if unknown. */
+export async function getOwnerBySlug(slug: string) {
+  return db.ownerProfile.findUnique({
+    where: { slug },
+    include: {
+      user: { select: { name: true } },
+      subscription: { select: { status: true, endDate: true } }
+    }
   });
 }
 
-function recomputeLinkingStatus(
-  buildingId: string | null,
-  unitId: string | null,
-  tenantId: string | null
-): MaintenanceLinkingStatus {
-  if (!buildingId && !unitId) return 'unlinked';
-  if (buildingId && unitId && tenantId) return 'linked';
-  if (buildingId && unitId) return 'partially_linked';
-  return 'needs_review';
+/** Buildings + units for the public picker (this owner only). */
+export async function getPublicBuildingsForOwner(ownerId: string) {
+  return db.building.findMany({
+    where: { ownerId },
+    orderBy: { name: 'asc' },
+    select: {
+      id: true,
+      name: true,
+      units: { orderBy: { unitNumber: 'asc' }, select: { id: true, unitNumber: true } }
+    }
+  });
 }
 
-export interface ManualLinkInput {
-  buildingId?: string | null;
-  unitId?: string | null;
-  tenantId?: string | null;
+export interface PublicRequestInput {
+  ownerId: string;
+  reporterName: string;
+  reporterPhone: string;
+  buildingId: string;
+  unitId: string;
+  issueType: string;
+  issueDescription?: string;
+  preferredVisitTime: string;
+  photoKeys: string[];
+}
+
+export interface PublicRequestResult {
+  ticketNumber: string;
 }
 
 /**
- * Staff correction of the property links. Validates that every selected entity
- * belongs to this owner and that the unit belongs to the chosen building.
- * Records before/after values in the activity timeline.
+ * Create a maintenance request from the owner's public page. The building and
+ * unit are validated to belong to the owner, and the unit's active-lease
+ * tenant/lease is linked automatically (unambiguous, since the unit is known).
  */
-export async function manualLinkMaintenance(ctx: OwnerContext, id: string, input: ManualLinkInput) {
-  const request = await requireOwnedRequest(ctx, id);
-
-  let buildingId = input.buildingId ?? null;
-  let unitId = input.unitId ?? null;
-  let tenantId = input.tenantId ?? null;
-  let leaseId: string | null = request.leaseId;
-
-  if (buildingId) {
-    const building = await db.building.findFirst({ where: { id: buildingId, ownerId: ctx.owner.id } });
-    if (!building) throw new NotFoundError();
-  }
-  if (unitId) {
-    if (!buildingId) throw new AppError('maintenance.errors.unitNeedsBuilding');
-    const unit = await db.unit.findFirst({
-      where: { id: unitId, buildingId, building: { ownerId: ctx.owner.id } }
-    });
-    if (!unit) throw new AppError('maintenance.errors.unitNotInBuilding');
-  } else {
-    leaseId = null;
-  }
-  if (tenantId) {
-    const tenant = await db.tenant.findFirst({ where: { id: tenantId, ownerId: ctx.owner.id } });
-    if (!tenant) throw new NotFoundError();
-    // Attach the tenant's active lease on the linked unit, when one exists.
-    if (unitId) {
-      const lease = await db.lease.findFirst({
-        where: { unitId, tenantId, status: 'ACTIVE' },
-        select: { id: true }
-      });
-      leaseId = lease?.id ?? null;
-    }
-  } else {
-    leaseId = null;
-  }
-
-  const linkingStatus = recomputeLinkingStatus(buildingId, unitId, tenantId);
-
-  await db.$transaction(async (tx) => {
-    await tx.maintenanceRequest.update({
-      where: { id },
-      data: { buildingId, unitId, tenantId, leaseId, linkingStatus }
-    });
-    await logMaintenanceActivity(
-      tx,
-      id,
-      'LINK_CORRECTED',
-      {
-        before: { buildingId: request.buildingId, unitId: request.unitId, tenantId: request.tenantId },
-        after: { buildingId, unitId, tenantId },
-        linkingStatus
-      },
-      ctx.user.id
-    );
+export async function createPublicMaintenanceRequest(
+  input: PublicRequestInput
+): Promise<PublicRequestResult> {
+  // Validate the unit belongs to this owner's building.
+  const unit = await db.unit.findFirst({
+    where: { id: input.unitId, buildingId: input.buildingId, building: { ownerId: input.ownerId } },
+    select: { id: true, buildingId: true }
   });
+  if (!unit) throw new NotFoundError();
+
+  // Link the unit's active-lease tenant/lease, when present.
+  const activeLease = await db.lease.findFirst({
+    where: { unitId: unit.id, status: 'ACTIVE' },
+    select: { id: true, tenantId: true }
+  });
+
+  const owner = await db.ownerProfile.findUnique({
+    where: { id: input.ownerId },
+    select: { userId: true }
+  });
+  if (!owner) throw new NotFoundError();
+
+  const now = new Date();
+  const created = await db.$transaction(async (tx) => {
+    const ticketNumber = await nextTicketNumber(tx, now.getFullYear());
+    const request = await tx.maintenanceRequest.create({
+      data: {
+        ticketNumber,
+        source: 'public',
+        ownerId: input.ownerId,
+        reporterName: input.reporterName,
+        reporterPhoneRaw: input.reporterPhone,
+        reporterPhoneNormalized: normalizePhone(input.reporterPhone),
+        buildingId: input.buildingId,
+        unitId: unit.id,
+        tenantId: activeLease?.tenantId ?? null,
+        leaseId: activeLease?.id ?? null,
+        issueType: input.issueType,
+        issueDescription: input.issueDescription ?? null,
+        preferredVisitTime: input.preferredVisitTime,
+        status: 'new',
+        photoUrls: JSON.stringify(input.photoKeys),
+        primaryPhotoUrl: input.photoKeys[0] ?? null,
+        submittedAt: now
+      }
+    });
+    await logMaintenanceActivity(tx, request.id, 'RECEIVED', { source: 'public' });
+    return request;
+  });
+
+  await notifyOwnerNewMaintenance(owner.userId, created.id, {
+    ticket: created.ticketNumber,
+    name: input.reporterName
+  }).catch((e) => console.error('maintenance notification failed', e));
+
+  return { ticketNumber: created.ticketNumber };
 }

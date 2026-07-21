@@ -20,6 +20,7 @@ import type {
   planSchema
 } from '../validation';
 import { logAudit } from './audit-service';
+import { generateUniqueOwnerSlug } from './slug-service';
 
 // --- dashboards & lists ---------------------------------------------------
 
@@ -122,6 +123,7 @@ export async function adminCreateOwner(admin: User, input: AdminCreateOwnerInput
       mustChangePassword: true,
       ownerProfile: {
         create: {
+          slug: await generateUniqueOwnerSlug(input.email.split('@')[0] ?? input.name),
           subscription: {
             create: {
               planId: plan.id,

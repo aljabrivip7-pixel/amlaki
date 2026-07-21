@@ -304,46 +304,33 @@
   },
   "maintenance": {
     "title": "مركز عمليات الصيانة",
-    "subtitle": "بلاغات الصيانة الواردة من نموذج جوجل ومتابعتها حتى الإغلاق",
+    "subtitle": "بلاغات الصيانة الواردة من صفحة الطلب العامة ومتابعتها حتى الإغلاق",
     "ticketTitle": "بلاغ صيانة {number}",
     "noPhone": "لا يوجد رقم هاتف صالح",
-    "openTicket": "فتح البلاغ",
     "backToList": "كل البلاغات",
     "savedNote": "تم حفظ التغييرات. ✓",
-    "linkedNote": "تم تحديث ربط البلاغ. ✓",
     "empty": "لا توجد بلاغات مطابقة.",
     "emptyTitle": "لا توجد بلاغات صيانة بعد",
-    "emptyBody": "ستظهر هنا البلاغات الواردة من نموذج جوجل تلقائيًا. يمكنك إعداد النموذج من صفحة الإعدادات.",
+    "emptyBody": "شارك رابط طلب الصيانة الخاص بك مع المستأجرين لتصلك بلاغاتهم هنا تلقائيًا.",
     "cards": {
       "new": "بلاغات جديدة",
       "inProgress": "قيد التنفيذ",
-      "waiting": "بانتظار إجراء",
       "completedThisMonth": "مكتملة هذا الشهر",
-      "needsReview": "تحتاج مراجعة الربط"
+      "needsScheduling": "بانتظار الجدولة"
     },
     "columns": {
       "ticket": "رقم البلاغ",
-      "submittedAt": "تاريخ البلاغ",
       "reporter": "مقدّم البلاغ",
-      "phone": "الهاتف",
       "building": "المبنى",
-      "unit": "الوحدة",
       "issueType": "نوع المشكلة",
       "visitTime": "الوقت المناسب",
-      "status": "الحالة",
-      "linking": "الربط",
-      "assignee": "المسند إليه",
-      "actions": "إجراءات"
+      "status": "الحالة"
     },
     "filters": {
       "search": "بحث برقم البلاغ أو الاسم أو الهاتف",
       "allBuildings": "كل المباني",
       "allStatuses": "كل الحالات",
-      "allLinking": "كل حالات الربط",
       "allIssueTypes": "كل الأنواع",
-      "assignee": "المسند إليه",
-      "from": "من تاريخ",
-      "to": "إلى تاريخ",
       "apply": "تصفية",
       "clear": "مسح"
     },
@@ -371,162 +358,95 @@
     "fields": {
       "reporterName": "الاسم",
       "phone": "رقم الهاتف",
-      "source": "المصدر",
       "submittedAt": "تاريخ الإرسال",
-      "linkedBuilding": "المبنى المرتبط",
-      "linkedUnit": "الوحدة المرتبطة",
-      "linkedTenant": "المستأجر المرتبط",
-      "linkedLease": "العقد المرتبط",
-      "submittedBuilding": "المبنى كما ورد في النموذج",
-      "submittedUnit": "الوحدة كما وردت في النموذج",
+      "linkedBuilding": "المبنى",
+      "linkedUnit": "الوحدة",
+      "linkedTenant": "المستأجر",
       "issueType": "نوع المشكلة",
       "issueDescription": "تفاصيل المشكلة",
-      "photo": "صورة المشكلة",
+      "photo": "صور المشكلة",
       "visitTime": "الوقت المناسب للزيارة",
-      "assignee": "المسند إليه",
-      "appointment": "موعد الزيارة المؤكد",
-      "status": "الحالة",
-      "priority": "الأولوية",
       "cost": "التكلفة",
-      "costResponsibility": "مسؤولية التكلفة",
-      "internalNotes": "ملاحظات داخلية",
-      "resolutionNotes": "ملاحظات الإنجاز"
-    },
-    "sources": {
-      "google_forms": "نموذج جوجل",
-      "manual": "إدخال يدوي",
-      "tenant_portal": "بوابة المستأجر",
-      "staff": "الموظفون"
+      "costNotes": "ملاحظات التكلفة (المقاول / العمل المنجز)",
+      "completedAt": "تاريخ الإنجاز"
     },
     "issueTypes": {
       "PLUMBING": "سباكة",
       "ELECTRICAL": "كهرباء",
-      "AC": "تكييف وتبريد",
-      "APPLIANCES": "أجهزة",
-      "CARPENTRY": "نجارة",
-      "PAINTING": "دهانات",
-      "ELEVATOR": "مصعد",
-      "CLEANING": "نظافة",
-      "PEST": "مكافحة حشرات",
-      "SECURITY": "أمن",
+      "AC": "تكييف",
+      "STRUCTURAL": "إنشائي",
+      "PEST": "حشرات",
       "OTHER": "أخرى"
     },
     "statuses": {
       "new": "جديد",
-      "under_review": "قيد المراجعة",
-      "assigned": "تم الإسناد",
-      "appointment_scheduled": "موعد محدد",
-      "waiting_for_tenant": "بانتظار المستأجر",
-      "waiting_for_approval": "بانتظار الموافقة",
-      "waiting_for_parts": "بانتظار قطع الغيار",
+      "scheduled": "مجدول",
       "in_progress": "قيد التنفيذ",
       "completed": "مكتمل",
-      "closed": "مغلق",
       "cancelled": "ملغى"
     },
-    "linking": {
-      "linked": "مرتبط",
-      "partially_linked": "مرتبط جزئيًا",
-      "needs_review": "يحتاج مراجعة",
-      "unlinked": "غير مرتبط",
-      "warning": "تعذر ربط بعض بيانات البلاغ تلقائيًا، يرجى مراجعتها."
-    },
-    "priorities": {
-      "normal": "عادية",
-      "urgent": "عاجلة",
-      "emergency": "طارئة"
-    },
-    "costResponsibilities": {
-      "owner": "المالك",
-      "tenant": "المستأجر",
-      "management_company": "شركة الإدارة",
-      "shared_building_expense": "مصروف مشترك للمبنى",
-      "pending_decision": "بانتظار القرار"
-    },
     "photo": {
-      "open": "فتح المرفق",
-      "none": "لا توجد صورة مرفقة",
-      "driveNote": "قد يتطلب فتح الملف صلاحية وصول إلى Google Drive. إذا تعذّر الفتح فاطلب من مقدّم البلاغ مشاركة الصورة."
+      "open": "فتح الصورة",
+      "none": "لا توجد صور مرفقة"
     },
     "actions": {
       "whatsapp": "تواصل عبر واتساب",
-      "assign": "إسناد",
-      "assignTitle": "إسناد إلى موظف/فني",
-      "assigneePlaceholder": "اسم الموظف أو الفني",
       "changeStatus": "تغيير الحالة",
       "changeStatusTitle": "تغيير حالة البلاغ",
-      "scheduleAppointment": "تأكيد موعد الزيارة",
-      "addNote": "إضافة ملاحظة",
-      "notePlaceholder": "اكتب ملاحظة داخلية...",
-      "setCost": "تسجيل التكلفة",
-      "setCostResponsibility": "تحديد مسؤولية التكلفة",
-      "reviewLinking": "مراجعة الربط",
-      "manualLink": "الربط اليدوي",
-      "removeLink": "إزالة الربط",
-      "removeLinkConfirm": "إزالة ربط المبنى والوحدة والمستأجر من هذا البلاغ؟",
+      "setCost": "التكلفة",
+      "costNotesPlaceholder": "اسم المقاول وما تم إنجازه",
       "save": "حفظ",
       "noChange": "لا توجد إجراءات متاحة لهذه الحالة."
     },
-    "manualLink": {
-      "title": "الربط اليدوي للبلاغ",
-      "intro": "اختر المبنى ثم الوحدة الصحيحة. تُعرض الوحدات التابعة للمبنى المختار فقط.",
-      "submittedBuilding": "المبنى المُرسل",
-      "submittedUnit": "الوحدة المُرسلة",
-      "chooseBuilding": "اختر المبنى",
-      "chooseUnit": "اختر الوحدة",
-      "chooseTenant": "اختر المستأجر",
-      "activeTenant": "المستأجر الحالي (عقد نشط)",
-      "noActiveTenant": "لا يوجد مستأجر بعقد نشط لهذه الوحدة",
-      "noUnits": "لا توجد وحدات في هذا المبنى",
-      "confirm": "حفظ الربط",
-      "cancel": "إلغاء"
-    },
     "activity": {
       "system": "النظام",
-      "RECEIVED": "تم استلام البلاغ من نموذج جوجل",
-      "BUILDING_LINKED_AUTO": "تم ربط المبنى تلقائيًا",
-      "UNIT_LINKED_AUTO": "تم ربط الوحدة تلقائيًا",
-      "TENANT_LINKED_AUTO": "تم ربط المستأجر تلقائيًا",
-      "AUTO_LINK_FAILED": "تعذّر إكمال الربط التلقائي",
-      "ASSIGNED": "تم إسناد البلاغ إلى {assignee}",
+      "RECEIVED": "تم استلام البلاغ من صفحة الطلب العامة",
       "STATUS_CHANGED": "تغيّرت الحالة من {from} إلى {to}",
-      "APPOINTMENT_SCHEDULED": "تم تأكيد موعد الزيارة",
-      "NOTE_ADDED": "تمت إضافة ملاحظة داخلية",
       "COST_SET": "تم تسجيل التكلفة",
-      "COST_RESPONSIBILITY_CHANGED": "تم تحديد مسؤولية التكلفة",
-      "LINK_CORRECTED": "تم تصحيح ربط العقار يدويًا",
-      "LINK_REMOVED": "تمت إزالة ربط العقار",
       "COMPLETED": "تم إنجاز البلاغ",
-      "CLOSED": "تم إغلاق البلاغ",
       "CANCELLED": "تم إلغاء البلاغ"
     },
     "errors": {
-      "invalidTransition": "لا يمكن الانتقال إلى هذه الحالة من الحالة الحالية.",
-      "unitNeedsBuilding": "اختر المبنى أولاً قبل اختيار الوحدة.",
-      "unitNotInBuilding": "الوحدة المختارة لا تتبع المبنى المختار."
+      "invalidTransition": "لا يمكن الانتقال إلى هذه الحالة من الحالة الحالية."
     },
-    "settings": {
-      "title": "إعدادات نموذج الصيانة",
-      "subtitle": "انسخ خيارات القوائم المنسدلة إلى نموذج جوجل لضمان دقة الربط التلقائي.",
-      "webhookTitle": "رابط الاستقبال (Webhook)",
-      "webhookNote": "استخدم هذا المسار في سكربت Google Apps Script. يتطلب ترويسة سرية لا تُعرض هنا لأسباب أمنية.",
-      "buildingsTitle": "خيارات المباني",
-      "buildingsHelp": "انسخ هذه القيم إلى سؤال «المبنى» في النموذج (نوع: قائمة منسدلة).",
-      "unitsTitle": "خيارات الوحدات",
-      "unitsHelp": "انسخ هذه القيم إلى سؤال «رقم الوحدة» في النموذج.",
-      "filterBuilding": "تصفية الوحدات حسب المبنى",
-      "copyBuildings": "نسخ خيارات المباني",
-      "copyUnits": "نسخ خيارات الوحدات",
+    "linkPanel": {
+      "title": "رابط طلب الصيانة",
+      "subtitle": "شاركه مع مستأجريك أو اطبع رمز QR وعلّقه في مدخل المبنى",
+      "urlLabel": "الرابط العام",
+      "copy": "نسخ",
       "copied": "تم النسخ ✓",
-      "idWarning": "المُعرّف قبل علامة «|» يُستخدم للربط التلقائي — لا تعدّله. تغييره في النموذج قد يوقف الربط.",
-      "noBuildings": "أضف مبانٍ ووحدات أولاً لتظهر خيارات النموذج.",
-      "setupGuide": "دليل الإعداد الكامل متوفر في ملف GOOGLE_FORMS_MAINTENANCE_SETUP.md داخل المشروع.",
-      "formFields": "حقول النموذج المطلوبة: الاسم، رقم الهاتف، المبنى، رقم الوحدة، نوع المشكلة، صورة المشكلة، الوقت المناسب للزيارة، (اختياري) تفاصيل المشكلة."
+      "open": "فتح",
+      "qrAlt": "رمز QR لصفحة طلب الصيانة",
+      "hint": "أي مستأجر يفتح هذا الرابط يمكنه إرسال بلاغ صيانة دون تسجيل دخول."
+    },
+    "public": {
+      "title": "طلب صيانة",
+      "intro": "يرجى تعبئة بيانات البلاغ وسيتم التواصل معك لتحديد موعد الزيارة.",
+      "unavailable": "خدمة استقبال بلاغات الصيانة غير متاحة حاليًا. يرجى المحاولة لاحقًا.",
+      "notFound": "الصفحة غير موجودة.",
+      "fields": {
+        "name": "الاسم الكامل",
+        "phone": "رقم الهاتف",
+        "building": "المبنى",
+        "unit": "الوحدة",
+        "issueType": "نوع المشكلة",
+        "description": "وصف المشكلة",
+        "preferredTime": "الوقت المناسب للزيارة",
+        "preferredTimePlaceholder": "مثال: صباحاً بعد التاسعة",
+        "photos": "صور المشكلة (اختياري)",
+        "photosHint": "حتى 3 صور، كل صورة بحد أقصى 10 ميجابايت"
+      },
+      "chooseBuilding": "اختر المبنى",
+      "chooseUnit": "اختر الوحدة",
+      "submit": "إرسال البلاغ",
+      "poweredBy": "مُقدَّم عبر منصة أملاكي لإدارة العقارات",
+      "successTitle": "تم استلام بلاغك",
+      "successBody": "سنتواصل معك قريبًا. رقم المرجع:",
+      "another": "إرسال بلاغ آخر"
     },
     "dashboard": {
-      "openCard": "بلاغات صيانة مفتوحة",
-      "newAttention": "بلاغات صيانة جديدة بانتظار المراجعة",
-      "reviewAttention": "بلاغات صيانة تحتاج ربطًا يدويًا",
+      "openCard": "بلاغات مفتوحة",
+      "newAttention": "بلاغات صيانة جديدة بانتظار الجدولة",
       "quickLink": "فتح مركز الصيانة"
     }
   },
@@ -559,10 +479,6 @@
       "MAINTENANCE_NEW": {
         "title": "بلاغ صيانة جديد",
         "body": "ورد بلاغ صيانة جديد {ticket} من {name}."
-      },
-      "MAINTENANCE_NEEDS_REVIEW": {
-        "title": "بلاغ صيانة يحتاج مراجعة",
-        "body": "ورد بلاغ صيانة {ticket} من {name} ويحتاج مراجعة الربط يدويًا."
       }
     }
   },
@@ -577,6 +493,100 @@
       "collected": "المحصَّل",
       "outstanding": "المتبقي",
       "occupancy": "الإشغال"
+    },
+    "subtitle": "تقارير مفصّلة لكل مبنى: الصيانة والأداء العام",
+    "backToHub": "كل التقارير",
+    "pickBuilding": "اختر مبنى ونطاقًا زمنيًا لعرض التقرير.",
+    "needBuildingTitle": "لا توجد مبانٍ بعد",
+    "needBuildingBody": "أضف مبنى أولاً لعرض التقارير.",
+    "addBuilding": "إضافة مبنى",
+    "brand": "أملاكي — منصة إدارة العقارات",
+    "hub": {
+      "building": {
+        "title": "تقرير أداء المبنى",
+        "body": "الإشغال والإيجارات والصيانة والصافي في تقرير واحد."
+      },
+      "maintenance": {
+        "title": "تقرير الصيانة",
+        "body": "عدد البلاغات والتكاليف حسب النوع والشهر."
+      },
+      "collection": {
+        "title": "ملخص التحصيل الشهري",
+        "body": "المحصَّل والمتبقي والإشغال لكل مبنى."
+      }
+    },
+    "header": {
+      "building": "المبنى",
+      "owner": "المالك",
+      "period": "الفترة",
+      "generated": "تاريخ الإصدار"
+    },
+    "controls": {
+      "building": "المبنى",
+      "chooseBuilding": "اختر المبنى",
+      "range": "الفترة",
+      "month": "هذا الشهر",
+      "year": "هذه السنة",
+      "custom": "نطاق مخصص",
+      "from": "من",
+      "to": "إلى",
+      "apply": "عرض التقرير"
+    },
+    "maintenance": {
+      "total": "إجمالي البلاغات",
+      "completed": "المكتملة",
+      "totalCost": "إجمالي التكلفة",
+      "avgCost": "متوسط التكلفة",
+      "byStatus": "حسب الحالة",
+      "byType": "حسب نوع المشكلة",
+      "costPerMonth": "التكلفة الشهرية",
+      "costByType": "تفصيل التكلفة حسب النوع",
+      "itemized": "تفاصيل البلاغات",
+      "noData": "لا توجد بيانات لهذه الفترة.",
+      "cols": {
+        "type": "النوع",
+        "count": "العدد",
+        "totalCost": "إجمالي التكلفة",
+        "ticket": "رقم البلاغ",
+        "unit": "الوحدة",
+        "submitted": "تاريخ الإرسال",
+        "completed": "تاريخ الإنجاز",
+        "cost": "التكلفة",
+        "notes": "ملاحظات"
+      }
+    },
+    "building": {
+      "occupancy": "الإشغال",
+      "occupancyRate": "نسبة الإشغال",
+      "vacant": "وحدات شاغرة",
+      "vacancyDays": "أيام الشغور",
+      "leasing": "العقود",
+      "newLeases": "عقود جديدة في الفترة",
+      "endedLeases": "عقود منتهية في الفترة",
+      "expiring60": "عقود تنتهي خلال 60 يومًا",
+      "financial": "الملخص المالي",
+      "rentCollected": "الإيجار المحصَّل",
+      "arrears": "المتأخرات",
+      "collectionRate": "نسبة التحصيل",
+      "maintenanceCost": "تكلفة الصيانة",
+      "net": "الصافي",
+      "netNote": "الصافي = الإيجار المحصَّل − تكلفة الصيانة (رقم مبسّط لا يشمل الضرائب أو الإهلاك).",
+      "rentByMonth": "الإيجار حسب الشهر",
+      "billed": "المستحق",
+      "unitSummary": "ملخص الوحدات",
+      "payment": {
+        "paid": "مدفوع",
+        "partial": "جزئي",
+        "none": "غير مدفوع"
+      },
+      "cols": {
+        "unit": "الوحدة",
+        "tenant": "المستأجر",
+        "status": "الحالة",
+        "rent": "الإيجار",
+        "payment": "حالة الدفع",
+        "maintenance": "الصيانة (عدد · تكلفة)"
+      }
     }
   },
   "settings": {

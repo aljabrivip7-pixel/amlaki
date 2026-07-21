@@ -8,6 +8,7 @@ import { db } from '../db';
 import { getEmailService } from '../email';
 import { env } from '../env';
 import { AppError } from '../errors';
+import { generateUniqueOwnerSlug } from './slug-service';
 
 const RESET_TOKEN_MINUTES = 60;
 
@@ -44,6 +45,7 @@ export async function signupOwner(input: SignupInput): Promise<User> {
       locale: input.locale,
       ownerProfile: {
         create: {
+          slug: await generateUniqueOwnerSlug(input.email.split('@')[0] ?? input.name),
           subscription: {
             create: {
               planId: trialPlan.id,

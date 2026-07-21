@@ -1,20 +1,12 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { LinkingBadge, StatusBadge } from '@/components/maintenance-ui';
+import { StatusBadge } from '@/components/maintenance-ui';
 import { KpiCard, PageHeader } from '@/components/ui';
-import {
-  IconAlertCircle,
-  IconCheckCircle,
-  IconClock,
-  IconLink,
-  IconWrench
-} from '@/components/icons';
+import { IconCheckCircle, IconClock, IconWrench } from '@/components/icons';
 import { formatDate } from '@/lib/dates';
 import {
   MAINTENANCE_ISSUE_TYPES,
-  MAINTENANCE_LINKING_STATUSES,
   MAINTENANCE_STATUSES,
-  type MaintenanceLinkingStatus,
   type MaintenanceStatus
 } from '@/lib/enums';
 import { requireOwnerContext } from '@/server/auth/guards';
@@ -43,11 +35,6 @@ export default async function MaintenancePage({
   const status = MAINTENANCE_STATUSES.includes(searchParams.status as MaintenanceStatus)
     ? (searchParams.status as MaintenanceStatus)
     : undefined;
-  const linkingStatus = MAINTENANCE_LINKING_STATUSES.includes(
-    searchParams.linking as MaintenanceLinkingStatus
-  )
-    ? (searchParams.linking as MaintenanceLinkingStatus)
-    : undefined;
   const issueType = MAINTENANCE_ISSUE_TYPES.includes(searchParams.issueType as never)
     ? searchParams.issueType
     : undefined;
@@ -62,9 +49,7 @@ export default async function MaintenancePage({
     search: searchParams.q?.trim() || undefined,
     buildingId,
     status,
-    linkingStatus,
     issueType,
-    assignee: searchParams.assignee?.trim() || undefined,
     from: parseDate(searchParams.from),
     to: parseDate(searchParams.to),
     sort,
@@ -73,7 +58,6 @@ export default async function MaintenancePage({
 
   const { rows, total, page, pages } = await listMaintenance(ctx, filters);
 
-  // Preserve filters across pagination links
   const qs = new URLSearchParams();
   for (const [k, v] of Object.entries(searchParams)) if (v && k !== 'page') qs.set(k, v);
   const pageHref = (p: number) => {
@@ -84,18 +68,10 @@ export default async function MaintenancePage({
 
   return (
     <div className="space-y-5">
-      <PageHeader
-        title={t('maintenance.title')}
-        description={t('maintenance.subtitle')}
-        action={
-          <Link href="/maintenance/settings" className="btn-secondary no-print">
-            {t('maintenance.settings.title')}
-          </Link>
-        }
-      />
+      <PageHeader title={t('maintenance.title')} description={t('maintenance.subtitle')} />
 
       {/* Summary cards */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KpiCard
           label={t('maintenance.cards.new')}
           value={counts.newCount}
@@ -108,22 +84,16 @@ export default async function MaintenancePage({
           icon={<IconClock className="h-5 w-5" />}
         />
         <KpiCard
-          label={t('maintenance.cards.waiting')}
-          value={counts.waiting}
-          tone={counts.waiting > 0 ? 'amber' : 'default'}
-          icon={<IconClock className="h-5 w-5" />}
-        />
-        <KpiCard
           label={t('maintenance.cards.completedThisMonth')}
           value={counts.completedThisMonth}
           tone="green"
           icon={<IconCheckCircle className="h-5 w-5" />}
         />
         <KpiCard
-          label={t('maintenance.cards.needsReview')}
-          value={counts.needsReview}
-          tone={counts.needsReview > 0 ? 'red' : 'default'}
-          icon={<IconAlertCircle className="h-5 w-5" />}
+          label={t('maintenance.cards.needsScheduling')}
+          value={counts.needsScheduling}
+          tone={counts.needsScheduling > 0 ? 'amber' : 'default'}
+          icon={<IconClock className="h-5 w-5" />}
         />
       </div>
 
@@ -149,14 +119,6 @@ export default async function MaintenancePage({
           {MAINTENANCE_STATUSES.map((s) => (
             <option key={s} value={s}>
               {t(`maintenance.statuses.${s}`)}
-            </option>
-          ))}
-        </select>
-        <select name="linking" className="input" defaultValue={linkingStatus ?? ''}>
-          <option value="">{t('maintenance.filters.allLinking')}</option>
-          {MAINTENANCE_LINKING_STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {t(`maintenance.linking.${s}`)}
             </option>
           ))}
         </select>
@@ -186,16 +148,13 @@ export default async function MaintenancePage({
       </form>
 
       {rows.length === 0 ? (
-        total === 0 && !filters.search && !status && !linkingStatus ? (
+        total === 0 && !filters.search && !status ? (
           <div className="card flex flex-col items-center gap-3 py-12 text-center">
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-bronze-50 text-bronze-500">
               <IconWrench className="h-6 w-6" />
             </span>
             <h2 className="text-lg font-semibold text-ink-900">{t('maintenance.emptyTitle')}</h2>
             <p className="max-w-sm text-sm text-muted">{t('maintenance.emptyBody')}</p>
-            <Link href="/maintenance/settings" className="btn-primary">
-              {t('maintenance.settings.title')}
-            </Link>
           </div>
         ) : (
           <p className="card text-sm text-muted">{t('maintenance.empty')}</p>
@@ -213,7 +172,6 @@ export default async function MaintenancePage({
                   <th>{t('maintenance.columns.issueType')}</th>
                   <th>{t('maintenance.columns.visitTime')}</th>
                   <th>{t('maintenance.columns.status')}</th>
-                  <th>{t('maintenance.columns.linking')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -238,19 +196,13 @@ export default async function MaintenancePage({
                           {r.unit ? ` — ${r.unit.unitNumber}` : ''}
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-muted">
-                          <IconLink className="h-4 w-4" />
-                          {r.submittedBuildingValue}
-                        </span>
+                        '—'
                       )}
                     </td>
                     <td>{t(`maintenance.issueTypes.${r.issueType}`)}</td>
                     <td className="text-ink-700">{r.preferredVisitTime}</td>
                     <td>
                       <StatusBadge status={r.status} />
-                    </td>
-                    <td>
-                      <LinkingBadge linkingStatus={r.linkingStatus} />
                     </td>
                   </tr>
                 ))}
@@ -271,13 +223,10 @@ export default async function MaintenancePage({
                   </div>
                   <p className="mt-1 font-medium text-ink-900">{r.reporterName}</p>
                   <p className="text-xs text-muted">
-                    {r.building ? r.building.name : r.submittedBuildingValue}
+                    {r.building ? r.building.name : '—'}
                     {r.unit ? ` — ${r.unit.unitNumber}` : ''} · {t(`maintenance.issueTypes.${r.issueType}`)}
                   </p>
-                  <div className="mt-2 flex items-center justify-between">
-                    <span className="text-xs text-muted">{formatDate(r.submittedAt, locale)}</span>
-                    <LinkingBadge linkingStatus={r.linkingStatus} />
-                  </div>
+                  <p className="mt-2 text-xs text-muted">{formatDate(r.submittedAt, locale)}</p>
                 </Link>
               </li>
             ))}

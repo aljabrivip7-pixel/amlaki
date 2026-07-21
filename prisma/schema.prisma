@@ -68,9 +68,12 @@ model PasswordResetToken {
 // ---------------------------------------------------------------------------
 
 model OwnerProfile {
-  id        String   @id @default(cuid())
-  userId    String   @unique
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Stable public slug for the tenant-facing maintenance request page
+  // (/maintenance-request/[slug]). Generated at account creation.
+  slug      String   @unique @default(cuid())
   createdAt DateTime @default(now())
 
   subscription        Subscription?
@@ -284,78 +287,64 @@ model Counter {
   value Int    @default(0)
 }
 
+// A maintenance request submitted through an owner's public request page
+// (/maintenance-request/[ownerSlug]). The owner + building + unit are known
+// unambiguously from the page context, so there is no fuzzy matching.
 model MaintenanceRequest {
-  id           String  @id @default(cuid())
-  ticketNumber String  @unique // MNT-2026-000001
-  source       String  @default("google_forms") // google_forms | manual | tenant_portal | staff
-  // Idempotency key from the Google Form submission (spreadsheetId:sheetId:row).
-  // Unique so a retried Apps Script POST never creates a second ticket.
-  externalSubmissionId String? @unique
+  id           String @id @default(cuid())
+  ticketNumber String @unique // MNT-2026-000001
+  source       String @default("public") // public | manual
 
-  // Owner attribution: resolved from the matched building. Null = unattributed
-  // (building could not be resolved to exactly one property) — reviewed by admin.
-  ownerId String?
-  owner   OwnerProfile? @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  // Owner is always known (the request page is owner-scoped by slug).
+  ownerId String
+  owner   OwnerProfile @relation(fields: [ownerId], references: [id], onDelete: Cascade)
 
   reporterName            String
   reporterPhoneRaw        String
   reporterPhoneNormalized String?
 
-  // Linked entities (all nullable; SetNull keeps the ticket if a property is deleted)
+  // Building + unit chosen from the owner's own list (unambiguous).
+  // Nullable + SetNull so deleting a property keeps the ticket's history.
   buildingId String?
   building   Building? @relation(fields: [buildingId], references: [id], onDelete: SetNull)
   unitId     String?
   unit       Unit?     @relation(fields: [unitId], references: [id], onDelete: SetNull)
+  // Optional link to the unit's active-lease tenant/lease at submission time.
   tenantId   String?
   tenant     Tenant?   @relation(fields: [tenantId], references: [id], onDelete: SetNull)
   leaseId    String?
   lease      Lease?    @relation(fields: [leaseId], references: [id], onDelete: SetNull)
 
-  // Always-preserved original submitted values (visible even when unlinked)
-  submittedBuildingValue String
-  submittedUnitValue     String
+  issueType          String // canonical key (see MAINTENANCE_ISSUE_TYPES)
+  issueDescription   String?
+  preferredVisitTime String
 
-  issueType         String // canonical key (see MAINTENANCE_ISSUE_TYPES) | OTHER
-  issueTypeOriginal String // exact submitted value
-  issueDescription  String?
-  preferredVisitTime String // preference only, not a confirmed appointment
+  status String @default("new") // new | scheduled | in_progress | completed | cancelled
 
-  status        String  @default("new")
-  priority      String  @default("normal")
-  linkingStatus String  @default("unlinked") // linked | partially_linked | needs_review | unlinked
-  linkingNotes  String? // JSON array of reason codes
-
-  photoUrls       String  @default("[]") // JSON array of validated https URLs
+  photoUrls       String  @default("[]") // JSON array of relative StorageService keys
   primaryPhotoUrl String?
 
-  // No employee/vendor user accounts exist in v1 → free-text assignee
-  assigneeName       String?
-  appointmentAt      DateTime?
-  costBaisa          Int?
-  costResponsibility String? // owner | tenant | management_company | shared_building_expense | pending_decision
-  internalNotes      String?
-  resolutionNotes    String?
+  // Cost captured on completion (powers the reports). costNotes = contractor / work done.
+  costBaisa Int?
+  costNotes String?
 
   submittedAt DateTime
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
+  // Status-transition timestamps
+  scheduledAt DateTime?
+  startedAt   DateTime?
   completedAt DateTime?
-  closedAt    DateTime?
-
-  // Sanitized copy of the raw form answers (never contains secrets)
-  rawSubmissionPayload String?
-  createdByUserId      String? // staff user for manually-created tickets
+  cancelledAt DateTime?
 
   activities MaintenanceActivity[]
 
   @@index([ownerId, status])
-  @@index([ownerId, linkingStatus])
   @@index([ownerId, submittedAt])
   @@index([buildingId])
   @@index([unitId])
   @@index([tenantId])
   @@index([submittedAt])
-  @@index([assigneeName])
 }
 
 model MaintenanceActivity {

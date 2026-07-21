@@ -121,6 +121,7 @@ async function main() {
       locale: 'ar',
       ownerProfile: {
         create: {
+          slug: 'salim-sohar',
           subscription: {
             create: {
               planId: standardPlan.id,
@@ -147,6 +148,7 @@ async function main() {
       locale: 'ar',
       ownerProfile: {
         create: {
+          slug: 'muna-barka',
           subscription: {
             create: {
               planId: trialPlan.id,
@@ -446,6 +448,85 @@ async function main() {
     unitOf(noor, 'S1'), unitOf(noor, 'O1')
   ].map((u) => u.id);
   await db.unit.updateMany({ where: { id: { in: occupiedUnitIds } }, data: { status: 'OCCUPIED' } });
+
+  // --- Owner 1: maintenance requests (mixed statuses + costs) --------------
+  let mntSeq = 0;
+  const mntYear = today.getFullYear();
+  async function maintenance(opts: {
+    unit: { id: string };
+    buildingId: string;
+    tenant: { id: string; name: string };
+    tenantPhone: string;
+    leaseId: string;
+    issueType: string;
+    description: string;
+    daysAgo: number;
+    status: string;
+    costBaisa?: number;
+    costNotes?: string;
+  }) {
+    mntSeq += 1;
+    const submittedAt = addDays(today, -opts.daysAgo);
+    const completedAt =
+      opts.status === 'completed' ? addDays(submittedAt, 3) : null;
+    await db.maintenanceRequest.create({
+      data: {
+        ticketNumber: `MNT-${mntYear}-${String(mntSeq).padStart(6, '0')}`,
+        source: 'public',
+        ownerId: owner1.id,
+        reporterName: opts.tenant.name,
+        reporterPhoneRaw: opts.tenantPhone,
+        reporterPhoneNormalized: opts.tenantPhone,
+        buildingId: opts.buildingId,
+        unitId: opts.unit.id,
+        tenantId: opts.tenant.id,
+        leaseId: opts.leaseId,
+        issueType: opts.issueType,
+        issueDescription: opts.description,
+        preferredVisitTime: 'صباحاً بعد التاسعة',
+        status: opts.status,
+        photoUrls: '[]',
+        costBaisa: opts.costBaisa ?? null,
+        costNotes: opts.costNotes ?? null,
+        submittedAt,
+        scheduledAt: opts.status !== 'new' ? addDays(submittedAt, 1) : null,
+        startedAt: ['in_progress', 'completed'].includes(opts.status) ? addDays(submittedAt, 2) : null,
+        completedAt
+      }
+    });
+    // Ensure the ticket counter stays ahead of the seeded numbers
+    await db.counter.upsert({
+      where: { key: `maintenance-ticket:${mntYear}` },
+      create: { key: `maintenance-ticket:${mntYear}`, value: mntSeq },
+      update: { value: mntSeq }
+    });
+  }
+
+  await maintenance({
+    unit: unitOf(safa, '101'), buildingId: safa.id, tenant: { id: tenantAt(0).id, name: tenantAt(0).name },
+    tenantPhone: '+96892011001', leaseId: l1.id, issueType: 'PLUMBING',
+    description: 'تسريب في صنبور المطبخ', daysAgo: 20, status: 'completed', costBaisa: 12_500, costNotes: 'السباك محمد — استبدال الصنبور'
+  });
+  await maintenance({
+    unit: unitOf(safa, '202'), buildingId: safa.id, tenant: { id: tenantAt(3).id, name: tenantAt(3).name },
+    tenantPhone: '+96892011004', leaseId: l4.id, issueType: 'AC',
+    description: 'المكيف لا يبرّد', daysAgo: 12, status: 'completed', costBaisa: 35_000, costNotes: 'شركة التبريد — تعبئة غاز وصيانة'
+  });
+  await maintenance({
+    unit: unitOf(lulua, '3'), buildingId: lulua.id, tenant: { id: tenantAt(6).id, name: tenantAt(6).name },
+    tenantPhone: '+96892011007', leaseId: l7.id, issueType: 'ELECTRICAL',
+    description: 'انقطاع الكهرباء في غرفة النوم', daysAgo: 8, status: 'in_progress'
+  });
+  await maintenance({
+    unit: unitOf(safa, '201'), buildingId: safa.id, tenant: { id: tenantAt(2).id, name: tenantAt(2).name },
+    tenantPhone: '+96892011003', leaseId: l3.id, issueType: 'STRUCTURAL',
+    description: 'تشقق في جدار الصالة', daysAgo: 4, status: 'scheduled'
+  });
+  await maintenance({
+    unit: unitOf(noor, 'S1'), buildingId: noor.id, tenant: { id: tenantAt(7).id, name: tenantAt(7).name },
+    tenantPhone: '+96892011008', leaseId: l8.id, issueType: 'PEST',
+    description: 'وجود حشرات في المخزن', daysAgo: 1, status: 'new'
+  });
 
   // --- Owner 2 (GRACE): small dataset -------------------------------------
   const amal = await db.building.create({

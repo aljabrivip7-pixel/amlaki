@@ -4,19 +4,10 @@ import { useTranslations } from 'next-intl';
 import { useFormState } from 'react-dom';
 import { Field, FormMessage, SubmitButton } from '@/components/form';
 import { idleState } from '@/lib/action-state';
-import {
-  MAINTENANCE_COST_RESPONSIBILITIES,
-  type MaintenanceStatus
-} from '@/lib/enums';
-import {
-  addNoteAction,
-  assignAction,
-  changeStatusAction,
-  scheduleAppointmentAction,
-  setCostAction,
-  setCostResponsibilityAction
-} from '@/server/actions/maintenance-actions';
+import type { MaintenanceStatus } from '@/lib/enums';
+import { changeStatusAction, setCostAction } from '@/server/actions/maintenance-actions';
 
+/** Manual status workflow: New → Scheduled → In Progress → Completed / Cancelled. */
 export function StatusForm({ id, options }: { id: string; options: MaintenanceStatus[] }) {
   const t = useTranslations();
   const [state, action] = useFormState(changeStatusAction, idleState);
@@ -46,137 +37,48 @@ export function StatusForm({ id, options }: { id: string; options: MaintenanceSt
   );
 }
 
-export function AssignForm({ id, current }: { id: string; current: string | null }) {
-  const t = useTranslations();
-  const [state, action] = useFormState(assignAction, idleState);
-  return (
-    <form action={action} className="space-y-2">
-      <FormMessage state={state} />
-      <input type="hidden" name="id" value={id} />
-      <Field
-        label={t('maintenance.actions.assignTitle')}
-        htmlFor="assigneeName"
-        error={state.fieldErrors?.assigneeName}
-      >
-        <div className="flex gap-2">
-          <input
-            id="assigneeName"
-            name="assigneeName"
-            className="input"
-            required
-            defaultValue={current ?? ''}
-            placeholder={t('maintenance.actions.assigneePlaceholder')}
-          />
-          <SubmitButton className="btn-secondary">{t('maintenance.actions.assign')}</SubmitButton>
-        </div>
-      </Field>
-    </form>
-  );
-}
-
-export function AppointmentForm({ id, current }: { id: string; current: string | null }) {
-  const t = useTranslations();
-  const [state, action] = useFormState(scheduleAppointmentAction, idleState);
-  return (
-    <form action={action} className="space-y-2">
-      <FormMessage state={state} />
-      <input type="hidden" name="id" value={id} />
-      <Field
-        label={t('maintenance.actions.scheduleAppointment')}
-        htmlFor="appointmentAt"
-        error={state.fieldErrors?.appointmentAt}
-      >
-        <div className="flex gap-2">
-          <input
-            id="appointmentAt"
-            name="appointmentAt"
-            type="datetime-local"
-            className="input"
-            required
-            defaultValue={current ?? ''}
-          />
-          <SubmitButton className="btn-secondary">{t('maintenance.actions.save')}</SubmitButton>
-        </div>
-      </Field>
-    </form>
-  );
-}
-
-export function NoteForm({ id }: { id: string }) {
-  const t = useTranslations();
-  const [state, action] = useFormState(addNoteAction, idleState);
-  return (
-    <form action={action} className="space-y-2">
-      <FormMessage state={state} />
-      <input type="hidden" name="id" value={id} />
-      <Field label={t('maintenance.actions.addNote')} htmlFor="note" error={state.fieldErrors?.note}>
-        <textarea
-          id="note"
-          name="note"
-          className="input"
-          rows={2}
-          required
-          placeholder={t('maintenance.actions.notePlaceholder')}
-        />
-      </Field>
-      <SubmitButton className="btn-secondary">{t('maintenance.actions.addNote')}</SubmitButton>
-    </form>
-  );
-}
-
+/** Cost + notes (contractor / what was done) — required to power the reports. */
 export function CostForm({
   id,
   currentOMR,
-  currentResponsibility
+  currentNotes
 }: {
   id: string;
   currentOMR: string;
-  currentResponsibility: string | null;
+  currentNotes: string | null;
 }) {
   const t = useTranslations();
-  const [costState, costAction] = useFormState(setCostAction, idleState);
-  const [respState, respAction] = useFormState(setCostResponsibilityAction, idleState);
+  const [state, action] = useFormState(setCostAction, idleState);
   return (
-    <div className="space-y-3">
-      <form action={costAction} className="space-y-2">
-        <FormMessage state={costState} />
-        <input type="hidden" name="id" value={id} />
-        <Field
-          label={t('maintenance.actions.setCost')}
-          htmlFor="cost"
-          error={costState.fieldErrors?.cost}
-          hint={t('common.omrHint')}
-        >
-          <div className="flex gap-2">
-            <input
-              id="cost"
-              name="cost"
-              inputMode="decimal"
-              className="input"
-              required
-              defaultValue={currentOMR}
-              dir="ltr"
-            />
-            <SubmitButton className="btn-secondary">{t('maintenance.actions.save')}</SubmitButton>
-          </div>
-        </Field>
-      </form>
-      <form action={respAction} className="space-y-2">
-        <FormMessage state={respState} />
-        <input type="hidden" name="id" value={id} />
-        <Field label={t('maintenance.actions.setCostResponsibility')} htmlFor="value">
-          <div className="flex gap-2">
-            <select id="value" name="value" className="input" defaultValue={currentResponsibility ?? 'pending_decision'}>
-              {MAINTENANCE_COST_RESPONSIBILITIES.map((r) => (
-                <option key={r} value={r}>
-                  {t(`maintenance.costResponsibilities.${r}`)}
-                </option>
-              ))}
-            </select>
-            <SubmitButton className="btn-secondary">{t('maintenance.actions.save')}</SubmitButton>
-          </div>
-        </Field>
-      </form>
-    </div>
+    <form action={action} className="space-y-3">
+      <FormMessage state={state} />
+      <input type="hidden" name="id" value={id} />
+      <Field
+        label={t('maintenance.actions.setCost')}
+        htmlFor="cost"
+        error={state.fieldErrors?.cost}
+        hint={t('common.omrHint')}
+      >
+        <input
+          id="cost"
+          name="cost"
+          inputMode="decimal"
+          className="input"
+          required
+          defaultValue={currentOMR}
+          dir="ltr"
+        />
+      </Field>
+      <Field label={t('maintenance.fields.costNotes')} htmlFor="costNotes" error={state.fieldErrors?.costNotes}>
+        <input
+          id="costNotes"
+          name="costNotes"
+          className="input"
+          defaultValue={currentNotes ?? ''}
+          placeholder={t('maintenance.actions.costNotesPlaceholder')}
+        />
+      </Field>
+      <SubmitButton className="btn-secondary">{t('maintenance.actions.save')}</SubmitButton>
+    </form>
   );
 }

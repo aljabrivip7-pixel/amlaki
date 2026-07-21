@@ -21,8 +21,7 @@ const TYPE_ICONS: Record<string, ReactNode> = {
   LEASE_EXPIRING: <IconCalendar className="h-5 w-5 text-warning" />,
   CHEQUE_DUE: <IconReceipt className="h-5 w-5 text-info" />,
   SUBSCRIPTION_EXPIRING: <IconAlertCircle className="h-5 w-5 text-warning" />,
-  MAINTENANCE_NEW: <IconWrench className="h-5 w-5 text-info" />,
-  MAINTENANCE_NEEDS_REVIEW: <IconWrench className="h-5 w-5 text-warning" />
+  MAINTENANCE_NEW: <IconWrench className="h-5 w-5 text-info" />
 };
 
 export default async function NotificationsPage() {

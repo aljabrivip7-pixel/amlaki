@@ -11,6 +11,7 @@ import {
   IconUserPlus,
   IconWrench
 } from '@/components/icons';
+import { MaintenanceLinkPanel } from '@/components/maintenance-link-panel';
 import { Chip, EmptyState, KpiCard } from '@/components/ui';
 import { WhatsAppReminder } from '@/components/whatsapp-button';
 import { formatDate, formatMonthYear } from '@/lib/dates';
@@ -19,6 +20,7 @@ import { requireOwnerContext } from '@/server/auth/guards';
 import { getOwnerDashboard, type AttentionItem } from '@/server/services/dashboard-service';
 import { getMaintenanceCounts } from '@/server/services/maintenance-service';
 import { db } from '@/server/db';
+import { env } from '@/server/env';
 
 export default async function OwnerDashboard({
   searchParams
@@ -31,6 +33,7 @@ export default async function OwnerDashboard({
   const data = await getOwnerDashboard(ctx);
   const buildingCount = await db.building.count({ where: { ownerId: ctx.owner.id } });
   const maint = await getMaintenanceCounts(ctx);
+  const requestUrl = `${env.appUrl}/maintenance-request/${ctx.owner.slug}`;
 
   const todayStr = new Intl.DateTimeFormat(
     locale === 'ar' ? 'ar-OM-u-nu-latn-ca-gregory' : 'en-GB',
@@ -161,35 +164,26 @@ export default async function OwnerDashboard({
                 <span className="block text-lg font-bold tabular-nums text-ink-900">{maint.open}</span>
                 <span className="text-xs text-muted">{t('maintenance.dashboard.openCard')}</span>
               </span>
-              {maint.needsReview > 0 ? (
-                <Chip tone="red">
-                  {t('maintenance.cards.needsReview')}: {maint.needsReview}
+              {maint.newCount > 0 ? (
+                <Chip tone="amber">
+                  {t('maintenance.cards.new')}: {maint.newCount}
                 </Chip>
               ) : null}
             </div>
           </Link>
+
+          {/* Tenant-facing maintenance request link + QR */}
+          <MaintenanceLinkPanel url={requestUrl} />
 
           {/* Attention list */}
           <section>
             <h2 className="mb-3 text-lg font-semibold text-ink-900">
               {t('dashboard.attention.title')}
             </h2>
-            {data.attention.length === 0 && maint.newCount === 0 && maint.needsReview === 0 ? (
+            {data.attention.length === 0 && maint.newCount === 0 ? (
               <div className="banner-green">{t('dashboard.attention.allGood')}</div>
             ) : (
               <ul className="space-y-2">
-                {maint.needsReview > 0 ? (
-                  <li>
-                    <Link href="/maintenance?linking=needs_review" className="card block hover:border-sand">
-                      <div className="flex items-center gap-2">
-                        <Chip tone="red">{maint.needsReview}</Chip>
-                        <span className="text-sm font-medium text-ink-900">
-                          {t('maintenance.dashboard.reviewAttention')}
-                        </span>
-                      </div>
-                    </Link>
-                  </li>
-                ) : null}
                 {maint.newCount > 0 ? (
                   <li>
                     <Link href="/maintenance?status=new" className="card block hover:border-sand">

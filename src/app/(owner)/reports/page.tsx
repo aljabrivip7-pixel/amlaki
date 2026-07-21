@@ -1,110 +1,67 @@
+import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { PageHeader } from '@/components/ui';
-import { formatMonthYear } from '@/lib/dates';
-import { formatOMR } from '@/lib/money';
+import { IconChart, IconReceipt, IconWrench } from '@/components/icons';
+import { EmptyState, PageHeader } from '@/components/ui';
 import { requireOwnerContext } from '@/server/auth/guards';
-import { getMonthlyReport } from '@/server/services/report-service';
-import { PrintButton } from './print-button';
+import { listBuildings } from '@/server/services/building-service';
 
-export default async function ReportsPage({
-  searchParams
-}: {
-  searchParams: { month?: string };
-}) {
+export default async function ReportsHubPage() {
   const ctx = await requireOwnerContext();
-  const t = await getTranslations();
-  const locale = ctx.user.locale;
+  const t = await getTranslations('reports');
+  const buildings = await listBuildings(ctx);
 
-  const now = new Date();
-  let year = now.getFullYear();
-  let month = now.getMonth() + 1;
-  if (searchParams.month && /^\d{4}-\d{2}$/.test(searchParams.month)) {
-    const [y, m] = searchParams.month.split('-');
-    year = parseInt(y ?? '', 10);
-    month = parseInt(m ?? '', 10);
+  if (buildings.length === 0) {
+    return (
+      <div>
+        <PageHeader title={t('title')} description={t('subtitle')} />
+        <EmptyState
+          title={t('needBuildingTitle')}
+          body={t('needBuildingBody')}
+          action={
+            <Link href="/buildings/new" className="btn-primary">
+              {t('addBuilding')}
+            </Link>
+          }
+        />
+      </div>
+    );
   }
-  const monthValue = `${year}-${String(month).padStart(2, '0')}`;
-  const report = await getMonthlyReport(ctx, { year, month });
+
+  const cards = [
+    {
+      href: '/reports/building',
+      icon: <IconChart className="h-6 w-6" />,
+      title: t('hub.building.title'),
+      body: t('hub.building.body')
+    },
+    {
+      href: '/reports/maintenance',
+      icon: <IconWrench className="h-6 w-6" />,
+      title: t('hub.maintenance.title'),
+      body: t('hub.maintenance.body')
+    },
+    {
+      href: '/reports/collection',
+      icon: <IconReceipt className="h-6 w-6" />,
+      title: t('hub.collection.title'),
+      body: t('hub.collection.body')
+    }
+  ];
 
   return (
     <div>
-      <PageHeader
-        title={t('reports.title')}
-        action={<PrintButton label={t('reports.print')} />}
-      />
-      <form className="no-print mb-4 flex gap-2" action="/reports" method="get">
-        <input type="month" name="month" className="input max-w-48" defaultValue={monthValue} />
-        <button type="submit" className="btn-secondary">
-          {t('common.show')}
-        </button>
-      </form>
-
-      <div className="mb-3 hidden print:block">
-        <h2 className="text-lg font-bold">{t('app.name')}</h2>
-        <p className="text-sm text-ink-600">
-          {t('reports.printHeader', {
-            month: formatMonthYear(year, month, locale),
-            owner: ctx.user.name
-          })}
-        </p>
+      <PageHeader title={t('title')} description={t('subtitle')} />
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {cards.map((c) => (
+          <Link key={c.href} href={c.href} className="card block hover:border-sand">
+            <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-bronze-50 text-bronze-500">
+              {c.icon}
+            </span>
+            <h2 className="mt-3 font-semibold text-ink-900">{c.title}</h2>
+            <p className="mt-1 text-sm text-muted">{c.body}</p>
+          </Link>
+        ))}
       </div>
-
-      <p className="mb-2 text-sm font-semibold text-ink-900">
-        {formatMonthYear(year, month, locale)}
-      </p>
-
-      {report.rows.length === 0 ? (
-        <p className="card text-sm text-muted">{t('reports.empty')}</p>
-      ) : (
-        <div className="table-wrap">
-          <table className="table-base">
-            <thead>
-              <tr>
-                <th>{t('reports.columns.building')}</th>
-                <th>{t('reports.columns.collected')}</th>
-                <th>{t('reports.columns.outstanding')}</th>
-                <th>{t('reports.columns.occupancy')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {report.rows.map((row) => (
-                <tr key={row.buildingId}>
-                  <td className="font-medium">{row.buildingName}</td>
-                  <td className="font-semibold tabular-nums text-success">
-                    {formatOMR(row.collectedBaisa, locale)}
-                  </td>
-                  <td
-                    className={`font-semibold tabular-nums ${row.outstandingBaisa > 0 ? 'text-danger' : 'text-muted'}`}
-                  >
-                    {formatOMR(row.outstandingBaisa, locale)}
-                  </td>
-                  <td>
-                    {t('dashboard.kpi.occupancyValue', {
-                      occupied: row.occupied,
-                      total: row.totalUnits
-                    })}
-                  </td>
-                </tr>
-              ))}
-              <tr className="bg-ivory font-bold">
-                <td>{t('reports.total')}</td>
-                <td className="tabular-nums text-success">
-                  {formatOMR(report.totals.collectedBaisa, locale)}
-                </td>
-                <td className={`tabular-nums ${report.totals.outstandingBaisa > 0 ? 'text-danger' : ''}`}>
-                  {formatOMR(report.totals.outstandingBaisa, locale)}
-                </td>
-                <td>
-                  {t('dashboard.kpi.occupancyValue', {
-                    occupied: report.totals.occupied,
-                    total: report.totals.totalUnits
-                  })}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      )}
     </div>
   );
 }

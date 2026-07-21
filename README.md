@@ -86,12 +86,44 @@ src/
   app/
     (public)/     login, signup, forgot/reset, change-password
     (owner)/      dashboard, buildings, units, tenants, leases, payments,
-                  cheques, notifications, reports, settings
+                  cheques, notifications, maintenance, reports, settings
     admin/        platform dashboard, owners, plans, audit log
+    maintenance-request/[ownerSlug]   PUBLIC tenant request page (no login)
     api/files     authenticated upload serving (owner-scoped keys)
     api/cron      optional daily lifecycle sweep (Bearer AUTH_SECRET)
 messages/         ar.json + en.json — every UI string, incl. WhatsApp templates
 ```
+
+### Maintenance (self-hosted public intake)
+
+- Each owner has a stable public slug and a tenant-facing page at
+  **`/maintenance-request/[ownerSlug]`** (no login). The owner's dashboard shows the full
+  URL with a copy button and a printable **QR code** (generated client-side with `qrcode`)
+  to post in a building lobby.
+- The tenant picks their **building + unit from that owner's own list**, so every request is
+  tied to the correct owner/building/unit unambiguously — no matching guesswork. The unit's
+  active-lease tenant is linked automatically. Photos (image, ≤3, ≤10 MB) reuse
+  `StorageService` and are viewable only by the owner via `/api/files`.
+- Anti-abuse: per-IP rate limiting + a honeypot field (no CAPTCHA in v1). A **FROZEN** owner's
+  page shows a neutral "temporarily unavailable" message (no billing details exposed).
+- Owner workflow (server-validated transitions, each timestamped):
+  **New → Scheduled → In Progress → Completed**, with **Cancel** from any open state.
+  Completed tickets capture a **cost + notes** (contractor / work done) that power the reports.
+
+### Reports
+
+`/reports` is a hub linking three per-building reports, each with a **This Month / This Year /
+Custom Range** control and a print-friendly layout (browser Print/Save-as-PDF, no PDF library):
+
+- **Building performance** — occupancy + vacancy-days-lost, leasing activity (new/ended/
+  expiring-in-60-days), rent collected/arrears/collection-rate (by month when multi-month),
+  maintenance cost, a simple **net** (rent − maintenance), and a unit-by-unit table.
+- **Maintenance** — counts by status and issue type, total + average cost, cost breakdown by
+  type, an itemized table, and a CSS bar chart of cost per month.
+- **Monthly collection** — the original collected/outstanding/occupancy summary per building.
+
+Both report builders live in the service layer (`getMaintenanceReport`,
+`getBuildingPerformanceReport`) so they can back an API or Excel export later.
 
 ### Key design decisions
 
@@ -121,6 +153,10 @@ messages/         ar.json + en.json — every UI string, incl. WhatsApp template
 - **Tenant-portal-ready**: tenants are first-class rows (not lease fields) with their own
   contact identity; adding a portal later means adding a `User` link on `Tenant` — no
   schema rewrites.
+- **Maintenance intake is self-hosted** (no third-party form service): the per-owner public
+  slug identifies the owner from the URL, and the building/unit picker is scoped to that
+  owner, so requests are attributed with zero ambiguity. Ticket numbers (`MNT-YYYY-######`)
+  come from an atomic `Counter` row inside a transaction.
 
 ### Security
 
@@ -133,12 +169,23 @@ messages/         ar.json + en.json — every UI string, incl. WhatsApp template
 - Security headers (CSP, X-Frame-Options DENY, nosniff, referrer policy) in `next.config.mjs`.
 - No secrets in code; `.env.example` documents everything.
 
+## What's built
+
+- Buildings, units, tenants, leases, rent payments + post-dated cheques
+- Owner dashboard (collected / arrears / occupancy / expiring) + attention list
+- **Self-hosted public maintenance intake** (`/maintenance-request/[ownerSlug]`) with QR code,
+  owner maintenance operations center, and manual status workflow with per-ticket cost
+- **Reporting module**: per-building maintenance report and full building-performance report
+  (occupancy, leasing, rent, maintenance, net) + monthly collection summary — print-friendly
+- Manual subscription lifecycle (trial → active → grace read-only → frozen); platform admin
+- Bilingual Arabic-first RTL / English LTR throughout
+
 ## v2 roadmap (deliberately deferred)
 
-- Tenant-facing portal (data model already supports it)
+- Tenant-facing portal / login (data model already supports it)
 - Thawani payment gateway + auto-renew subscriptions (`renewalMethod=AUTO` enum is ready)
 - WhatsApp Business API automation (v1 ships prefilled `wa.me` links only)
-- Maintenance requests module
 - Email verification at signup
 - S3-compatible storage driver (swap `StorageService` implementation)
-- Historic occupancy in reports (current occupancy is point-in-time)
+- Excel / CSV export of reports (report builders already return structured data)
+- Editable owner slug in the admin panel (auto-generated + unique today)
