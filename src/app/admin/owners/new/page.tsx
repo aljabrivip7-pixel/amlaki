@@ -13,7 +13,7 @@ export default async function AdminCreateOwnerPage() {
   return (
     <div>
       <PageHeader title={t('create')} />
-      <p className="-mt-2 mb-4 max-w-xl text-sm text-slate-500">{t('createNote')}</p>
+      <p className="-mt-2 mb-4 max-w-xl text-sm text-muted">{t('createNote')}</p>
       <CreateOwnerForm
         plans={plans.map((p) => ({ id: p.id, label: locale === 'ar' ? p.nameAr : p.nameEn }))}
         defaultEndDate={toDateInputValue(addMonths(new Date(), 1))}

@@ -44,7 +44,7 @@ export function UnitForm({
           <>
             <input type="hidden" name="buildingId" value={values.buildingId} />
             <input
-              className="input bg-slate-50"
+              className="input bg-ivory"
               disabled
               value={buildings.find((b) => b.id === values.buildingId)?.name ?? ''}
             />

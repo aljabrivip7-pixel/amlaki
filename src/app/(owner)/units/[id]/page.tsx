@@ -49,15 +49,15 @@ export default async function UnitDetailPage({ params }: { params: { id: string 
       <div className="grid gap-4 lg:grid-cols-2">
         {/* Unit info */}
         <section className="card">
-          <h2 className="mb-3 font-bold text-navy-900">{t('units.infoTitle')}</h2>
+          <h2 className="mb-3 font-bold text-ink-900">{t('units.infoTitle')}</h2>
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-            <dt className="text-slate-500">{t('units.fields.type')}</dt>
+            <dt className="text-muted">{t('units.fields.type')}</dt>
             <dd className="font-medium">{t(`units.types.${unit.type}`)}</dd>
-            <dt className="text-slate-500">{t('units.fields.floor')}</dt>
+            <dt className="text-muted">{t('units.fields.floor')}</dt>
             <dd className="font-medium">{unit.floor ?? '—'}</dd>
-            <dt className="text-slate-500">{t('units.fields.monthlyRent')}</dt>
+            <dt className="text-muted">{t('units.fields.monthlyRent')}</dt>
             <dd className="font-medium tabular-nums">{formatOMR(unit.monthlyRentBaisa, locale)}</dd>
-            <dt className="text-slate-500">{t('units.fields.status')}</dt>
+            <dt className="text-muted">{t('units.fields.status')}</dt>
             <dd>
               {unit.status === 'OCCUPIED' ? (
                 <Chip tone="navy">{t('status.occupied')}</Chip>
@@ -65,24 +65,24 @@ export default async function UnitDetailPage({ params }: { params: { id: string 
                 <Chip tone="gray">{t('status.vacant')}</Chip>
               )}
             </dd>
-            <dt className="text-slate-500">{t('units.fields.electricityAccountNo')}</dt>
+            <dt className="text-muted">{t('units.fields.electricityAccountNo')}</dt>
             <dd className="font-medium" dir="ltr">
               {unit.electricityAccountNo ?? '—'}
             </dd>
-            <dt className="text-slate-500">{t('units.fields.waterAccountNo')}</dt>
+            <dt className="text-muted">{t('units.fields.waterAccountNo')}</dt>
             <dd className="font-medium" dir="ltr">
               {unit.waterAccountNo ?? '—'}
             </dd>
           </dl>
-          {unit.notes ? <p className="mt-3 text-sm text-slate-600">{unit.notes}</p> : null}
+          {unit.notes ? <p className="mt-3 text-sm text-ink-600">{unit.notes}</p> : null}
         </section>
 
         {/* Current lease */}
         <section className="card">
-          <h2 className="mb-3 font-bold text-navy-900">{t('leases.currentTitle')}</h2>
+          <h2 className="mb-3 font-bold text-ink-900">{t('leases.currentTitle')}</h2>
           {!activeLease ? (
             <div className="py-4 text-center">
-              <p className="text-sm text-slate-500">{t('leases.noneActive')}</p>
+              <p className="text-sm text-muted">{t('leases.noneActive')}</p>
               <Link href={`/leases/new?unitId=${unit.id}`} className="btn-primary no-print mt-3">
                 + {t('leases.add')}
               </Link>
@@ -92,7 +92,7 @@ export default async function UnitDetailPage({ params }: { params: { id: string 
               <div className="flex flex-wrap items-center gap-2">
                 <Link
                   href={`/tenants/${activeLease.tenantId}`}
-                  className="font-semibold text-navy-900 hover:underline"
+                  className="font-semibold text-ink-900 hover:underline"
                 >
                   {activeLease.tenant.fullName}
                 </Link>
@@ -121,21 +121,21 @@ export default async function UnitDetailPage({ params }: { params: { id: string 
                 ) : null}
               </div>
               <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-                <dt className="text-slate-500">{t('leases.fields.period')}</dt>
+                <dt className="text-muted">{t('leases.fields.period')}</dt>
                 <dd className="font-medium">
                   {formatDate(activeLease.startDate, locale)} → {formatDate(activeLease.endDate, locale)}
                 </dd>
-                <dt className="text-slate-500">{t('leases.fields.monthlyRent')}</dt>
+                <dt className="text-muted">{t('leases.fields.monthlyRent')}</dt>
                 <dd className="font-medium tabular-nums">
                   {formatOMR(activeLease.monthlyRentBaisa, locale)}
                 </dd>
-                <dt className="text-slate-500">{t('leases.fields.rentDueDay')}</dt>
+                <dt className="text-muted">{t('leases.fields.rentDueDay')}</dt>
                 <dd className="font-medium">{t('leases.dueDayValue', { day: activeLease.rentDueDay })}</dd>
-                <dt className="text-slate-500">{t('leases.fields.securityDeposit')}</dt>
+                <dt className="text-muted">{t('leases.fields.securityDeposit')}</dt>
                 <dd className="font-medium tabular-nums">
                   {formatOMR(activeLease.securityDepositBaisa, locale)}
                 </dd>
-                <dt className="text-slate-500">{t('leases.muni.title')}</dt>
+                <dt className="text-muted">{t('leases.muni.title')}</dt>
                 <dd className="font-medium">
                   {activeLease.muniRegistered
                     ? t('leases.muni.registeredValue', {
@@ -145,12 +145,12 @@ export default async function UnitDetailPage({ params }: { params: { id: string 
                 </dd>
                 {activeLease.contractPath ? (
                   <>
-                    <dt className="text-slate-500">{t('leases.fields.contract')}</dt>
+                    <dt className="text-muted">{t('leases.fields.contract')}</dt>
                     <dd>
                       <a
                         href={`/api/files/${activeLease.contractPath}`}
                         target="_blank"
-                        className="font-medium text-navy-700 hover:underline"
+                        className="font-medium text-bronze-600 hover:underline"
                       >
                         {activeLease.contractName ?? t('common.download')}
                       </a>
@@ -184,9 +184,9 @@ export default async function UnitDetailPage({ params }: { params: { id: string 
 
       {/* Payment history */}
       <section>
-        <h2 className="mb-2 text-lg font-bold text-navy-900">{t('payments.historyTitle')}</h2>
+        <h2 className="mb-2 text-lg font-bold text-ink-900">{t('payments.historyTitle')}</h2>
         {allPayments.length === 0 ? (
-          <p className="card text-sm text-slate-500">{t('payments.emptyForUnit')}</p>
+          <p className="card text-sm text-muted">{t('payments.emptyForUnit')}</p>
         ) : (
           <div className="table-wrap">
             <table className="table-base">

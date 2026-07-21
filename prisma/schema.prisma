@@ -73,11 +73,12 @@ model OwnerProfile {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
 
-  subscription Subscription?
-  buildings    Building[]
-  tenants      Tenant[]
-  leases       Lease[]
-  payments     Payment[]
+  subscription        Subscription?
+  buildings           Building[]
+  tenants             Tenant[]
+  leases              Lease[]
+  payments            Payment[]
+  maintenanceRequests MaintenanceRequest[]
 }
 
 model Plan {
@@ -130,7 +131,8 @@ model Building {
   createdAt DateTime     @default(now())
   updatedAt DateTime     @updatedAt
 
-  units Unit[]
+  units               Unit[]
+  maintenanceRequests MaintenanceRequest[]
 
   @@index([ownerId])
 }
@@ -150,7 +152,8 @@ model Unit {
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
 
-  leases Lease[]
+  leases              Lease[]
+  maintenanceRequests MaintenanceRequest[]
 
   @@unique([buildingId, unitNumber])
   @@index([buildingId])
@@ -171,7 +174,8 @@ model Tenant {
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
 
-  leases Lease[]
+  leases              Lease[]
+  maintenanceRequests MaintenanceRequest[]
 
   @@index([ownerId])
 }
@@ -204,7 +208,8 @@ model Lease {
   createdAt            DateTime     @default(now())
   updatedAt            DateTime     @updatedAt
 
-  payments Payment[]
+  payments            Payment[]
+  maintenanceRequests MaintenanceRequest[]
 
   @@index([ownerId])
   @@index([unitId])
@@ -266,4 +271,101 @@ model AuditLog {
   createdAt   DateTime @default(now())
 
   @@index([createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Maintenance operations center
+// ---------------------------------------------------------------------------
+
+// Concurrency-safe named counters (e.g. per-year maintenance ticket sequence).
+// Incremented atomically inside a transaction — never from a client-side count.
+model Counter {
+  key   String @id
+  value Int    @default(0)
+}
+
+model MaintenanceRequest {
+  id           String  @id @default(cuid())
+  ticketNumber String  @unique // MNT-2026-000001
+  source       String  @default("google_forms") // google_forms | manual | tenant_portal | staff
+  // Idempotency key from the Google Form submission (spreadsheetId:sheetId:row).
+  // Unique so a retried Apps Script POST never creates a second ticket.
+  externalSubmissionId String? @unique
+
+  // Owner attribution: resolved from the matched building. Null = unattributed
+  // (building could not be resolved to exactly one property) — reviewed by admin.
+  ownerId String?
+  owner   OwnerProfile? @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  reporterName            String
+  reporterPhoneRaw        String
+  reporterPhoneNormalized String?
+
+  // Linked entities (all nullable; SetNull keeps the ticket if a property is deleted)
+  buildingId String?
+  building   Building? @relation(fields: [buildingId], references: [id], onDelete: SetNull)
+  unitId     String?
+  unit       Unit?     @relation(fields: [unitId], references: [id], onDelete: SetNull)
+  tenantId   String?
+  tenant     Tenant?   @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  leaseId    String?
+  lease      Lease?    @relation(fields: [leaseId], references: [id], onDelete: SetNull)
+
+  // Always-preserved original submitted values (visible even when unlinked)
+  submittedBuildingValue String
+  submittedUnitValue     String
+
+  issueType         String // canonical key (see MAINTENANCE_ISSUE_TYPES) | OTHER
+  issueTypeOriginal String // exact submitted value
+  issueDescription  String?
+  preferredVisitTime String // preference only, not a confirmed appointment
+
+  status        String  @default("new")
+  priority      String  @default("normal")
+  linkingStatus String  @default("unlinked") // linked | partially_linked | needs_review | unlinked
+  linkingNotes  String? // JSON array of reason codes
+
+  photoUrls       String  @default("[]") // JSON array of validated https URLs
+  primaryPhotoUrl String?
+
+  // No employee/vendor user accounts exist in v1 → free-text assignee
+  assigneeName       String?
+  appointmentAt      DateTime?
+  costBaisa          Int?
+  costResponsibility String? // owner | tenant | management_company | shared_building_expense | pending_decision
+  internalNotes      String?
+  resolutionNotes    String?
+
+  submittedAt DateTime
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  completedAt DateTime?
+  closedAt    DateTime?
+
+  // Sanitized copy of the raw form answers (never contains secrets)
+  rawSubmissionPayload String?
+  createdByUserId      String? // staff user for manually-created tickets
+
+  activities MaintenanceActivity[]
+
+  @@index([ownerId, status])
+  @@index([ownerId, linkingStatus])
+  @@index([ownerId, submittedAt])
+  @@index([buildingId])
+  @@index([unitId])
+  @@index([tenantId])
+  @@index([submittedAt])
+  @@index([assigneeName])
+}
+
+model MaintenanceActivity {
+  id          String             @id @default(cuid())
+  requestId   String
+  request     MaintenanceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  type        String // event key, rendered to Arabic in the UI
+  params      String             @default("{}") // JSON metadata
+  actorUserId String? // null = system / automatic
+  createdAt   DateTime           @default(now())
+
+  @@index([requestId, createdAt])
 }

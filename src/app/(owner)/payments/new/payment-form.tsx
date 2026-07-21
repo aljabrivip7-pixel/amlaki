@@ -128,7 +128,7 @@ export function PaymentForm({
       </div>
 
       {method === 'CHEQUE' ? (
-        <div className="grid gap-4 rounded-lg border border-amber-200 bg-amber-50/60 p-3 sm:grid-cols-3">
+        <div className="grid gap-4 rounded-lg border border-warning/30 bg-warning-soft/60 p-3 sm:grid-cols-3">
           <Field
             label={t('payments.fields.chequeBank')}
             htmlFor="chequeBank"

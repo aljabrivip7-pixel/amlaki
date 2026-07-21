@@ -32,7 +32,7 @@ export default async function BuildingDetailPage({ params }: { params: { id: str
           </div>
         }
       />
-      <p className="-mt-3 text-sm text-slate-500">
+      <p className="-mt-3 text-sm text-muted">
         {building.wilayat} · {t(`buildings.types.${building.type}`)}
         {building.address ? ` · ${building.address}` : ''}
         {building.floors ? ` · ${t('buildings.floorsCount', { count: building.floors })}` : ''}
@@ -69,20 +69,20 @@ export default async function BuildingDetailPage({ params }: { params: { id: str
                         : { tone: 'green', label: t('status.notDueYet') };
             }
             return (
-              <Link key={unit.id} href={`/units/${unit.id}`} className="card block hover:border-navy-300">
+              <Link key={unit.id} href={`/units/${unit.id}`} className="card block hover:border-sand">
                 <div className="flex items-center justify-between gap-1">
-                  <span className="font-bold text-navy-900">
+                  <span className="font-bold text-ink-900">
                     {t('units.unitLabel', { number: unit.unitNumber })}
                   </span>
                   <Chip tone={chip.tone}>{chip.label}</Chip>
                 </div>
-                <p className="mt-1 text-xs text-slate-500">{t(`units.types.${unit.type}`)}</p>
-                <p className="mt-2 text-sm font-semibold tabular-nums text-slate-700">
+                <p className="mt-1 text-xs text-muted">{t(`units.types.${unit.type}`)}</p>
+                <p className="mt-2 text-sm font-semibold tabular-nums text-ink-700">
                   {formatOMR(unit.monthlyRentBaisa, locale)}
-                  <span className="text-xs font-normal text-slate-400"> / {t('common.month')}</span>
+                  <span className="text-xs font-normal text-ink-400"> / {t('common.month')}</span>
                 </p>
                 {lease ? (
-                  <p className="mt-1 truncate text-xs text-slate-500">{lease.tenant.fullName}</p>
+                  <p className="mt-1 truncate text-xs text-muted">{lease.tenant.fullName}</p>
                 ) : null}
               </Link>
             );

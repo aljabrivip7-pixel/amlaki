@@ -25,9 +25,9 @@ export default async function ChequesPage() {
           </Link>
         }
       />
-      <p className="mb-4 text-sm text-slate-500">{t('payments.chequesSubtitle')}</p>
+      <p className="mb-4 text-sm text-muted">{t('payments.chequesSubtitle')}</p>
       {cheques.length === 0 ? (
-        <p className="card text-sm text-slate-500">{t('payments.noCheques')}</p>
+        <p className="card text-sm text-muted">{t('payments.noCheques')}</p>
       ) : (
         <ul className="space-y-2">
           {cheques.map((c) => {
@@ -42,20 +42,20 @@ export default async function ChequesPage() {
                     >
                       {t(`payments.statuses.${c.status}`)}
                     </Chip>
-                    <span className="text-sm font-bold tabular-nums text-navy-900">
+                    <span className="text-sm font-bold tabular-nums text-ink-900">
                       {formatOMR(c.amountBaisa, locale)}
                     </span>
                     {c.chequeDate ? (
-                      <span className="text-sm text-slate-600">
+                      <span className="text-sm text-ink-600">
                         {t('payments.chequeDateLabel', { date: formatDate(c.chequeDate, locale) })}
                       </span>
                     ) : null}
                   </div>
-                  <p className="mt-1 text-sm font-medium text-navy-900">
+                  <p className="mt-1 text-sm font-medium text-ink-900">
                     {c.lease.tenant.fullName} · {c.lease.unit.building.name} —{' '}
                     {c.lease.unit.unitNumber}
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-muted">
                     {formatMonthYear(c.periodYear, c.periodMonth, locale)}
                     {c.chequeBank ? ` · ${c.chequeBank}` : ''}
                     {c.chequeNumber ? ` · #${c.chequeNumber}` : ''}

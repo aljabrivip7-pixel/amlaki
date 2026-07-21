@@ -46,9 +46,9 @@ export default async function AdminDashboard({
       </div>
 
       <section>
-        <h2 className="mb-2 text-lg font-bold text-navy-900">{t('admin.dashboard.expiringTitle')}</h2>
+        <h2 className="mb-2 text-lg font-bold text-ink-900">{t('admin.dashboard.expiringTitle')}</h2>
         {expiringSoon.length === 0 ? (
-          <p className="card text-sm text-slate-500">{t('admin.dashboard.expiringEmpty')}</p>
+          <p className="card text-sm text-muted">{t('admin.dashboard.expiringEmpty')}</p>
         ) : (
           <div className="table-wrap">
             <table className="table-base">
@@ -65,10 +65,10 @@ export default async function AdminDashboard({
                 {expiringSoon.map((o) => (
                   <tr key={o.id}>
                     <td>
-                      <Link href={`/admin/owners/${o.id}`} className="font-medium text-navy-800 hover:underline">
+                      <Link href={`/admin/owners/${o.id}`} className="font-medium text-ink-800 hover:underline">
                         {o.user.name}
                       </Link>
-                      <p className="text-xs text-slate-500" dir="ltr">
+                      <p className="text-xs text-muted" dir="ltr">
                         {o.user.email}
                       </p>
                     </td>

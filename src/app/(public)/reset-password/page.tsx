@@ -17,7 +17,7 @@ export default async function ResetPasswordPage({
   const token = searchParams.token ?? '';
   return (
     <div className="card">
-      <h1 className="text-xl font-bold text-navy-900">{t('title')}</h1>
+      <h1 className="text-xl font-bold text-ink-900">{t('title')}</h1>
       {token ? (
         <ResetForm token={token} />
       ) : (
@@ -26,7 +26,7 @@ export default async function ResetPasswordPage({
             {t('missingToken')}
           </div>
           <p className="mt-4 text-center text-sm">
-            <Link href="/forgot-password" className="font-medium text-navy-700 hover:underline">
+            <Link href="/forgot-password" className="font-medium text-bronze-600 hover:underline">
               {t('requestNew')}
             </Link>
           </p>

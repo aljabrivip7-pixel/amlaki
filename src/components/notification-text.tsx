@@ -15,6 +15,8 @@ interface Params {
   date?: string;
   year?: number;
   month?: number;
+  ticket?: string;
+  name?: string;
 }
 
 export async function notificationText(n: Notification): Promise<{ title: string; body: string }> {
@@ -35,7 +37,9 @@ export async function notificationText(n: Notification): Promise<{ title: string
     days: p.days ?? 0,
     date: p.date ? formatDate(new Date(`${p.date}T00:00:00`), locale) : '—',
     period:
-      p.year !== undefined && p.month !== undefined ? formatMonthYear(p.year, p.month, locale) : '—'
+      p.year !== undefined && p.month !== undefined ? formatMonthYear(p.year, p.month, locale) : '—',
+    ticket: p.ticket ?? '—',
+    name: p.name ?? '—'
   };
   return {
     title: t(`${n.type}.title`, values),

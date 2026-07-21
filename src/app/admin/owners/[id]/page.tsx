@@ -46,19 +46,19 @@ export default async function AdminOwnerDetailPage({
 
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="card">
-          <h2 className="mb-3 font-bold text-navy-900">{t('admin.owners.accountTitle')}</h2>
+          <h2 className="mb-3 font-bold text-ink-900">{t('admin.owners.accountTitle')}</h2>
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-            <dt className="text-slate-500">{t('auth.fields.email')}</dt>
+            <dt className="text-muted">{t('auth.fields.email')}</dt>
             <dd className="font-medium" dir="ltr">
               {owner.user.email}
             </dd>
-            <dt className="text-slate-500">{t('auth.fields.phone')}</dt>
+            <dt className="text-muted">{t('auth.fields.phone')}</dt>
             <dd className="font-medium" dir="ltr">
               {owner.user.phone ?? '—'}
             </dd>
-            <dt className="text-slate-500">{t('admin.owners.columns.signup')}</dt>
+            <dt className="text-muted">{t('admin.owners.columns.signup')}</dt>
             <dd className="font-medium">{formatDate(owner.createdAt, locale)}</dd>
-            <dt className="text-slate-500">{t('admin.owners.accountStatus')}</dt>
+            <dt className="text-muted">{t('admin.owners.accountStatus')}</dt>
             <dd>
               {suspended ? (
                 <Chip tone="red">{t('admin.owners.suspended')}</Chip>
@@ -66,7 +66,7 @@ export default async function AdminOwnerDetailPage({
                 <Chip tone="green">{t('admin.owners.activeAccount')}</Chip>
               )}
             </dd>
-            <dt className="text-slate-500">{t('admin.owners.dataSummary')}</dt>
+            <dt className="text-muted">{t('admin.owners.dataSummary')}</dt>
             <dd className="font-medium">
               {t('admin.owners.dataSummaryValue', {
                 buildings: owner.buildings.length,
@@ -91,24 +91,24 @@ export default async function AdminOwnerDetailPage({
         </section>
 
         <section className="card">
-          <h2 className="mb-3 font-bold text-navy-900">{t('settings.subscriptionTitle')}</h2>
+          <h2 className="mb-3 font-bold text-ink-900">{t('settings.subscriptionTitle')}</h2>
           {!sub ? (
-            <p className="text-sm text-slate-500">—</p>
+            <p className="text-sm text-muted">—</p>
           ) : (
             <>
               <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-                <dt className="text-slate-500">{t('settings.plan')}</dt>
+                <dt className="text-muted">{t('settings.plan')}</dt>
                 <dd className="font-medium">
                   {locale === 'ar' ? sub.plan.nameAr : sub.plan.nameEn}
-                  <span className="ms-2 text-xs text-slate-500">
+                  <span className="ms-2 text-xs text-muted">
                     {formatOMR(sub.plan.monthlyPriceBaisa, locale)} / {t('common.month')}
                   </span>
                 </dd>
-                <dt className="text-slate-500">{t('admin.owners.subPeriod')}</dt>
+                <dt className="text-muted">{t('admin.owners.subPeriod')}</dt>
                 <dd className="font-medium">
                   {formatDate(sub.startDate, locale)} → {formatDate(sub.endDate, locale)}
                 </dd>
-                <dt className="text-slate-500">{t('settings.status')}</dt>
+                <dt className="text-muted">{t('settings.status')}</dt>
                 <dd>
                   <Chip
                     tone={
@@ -123,8 +123,8 @@ export default async function AdminOwnerDetailPage({
                   </Chip>
                 </dd>
               </dl>
-              <div className="mt-4 border-t border-slate-100 pt-4">
-                <p className="mb-2 text-sm font-semibold text-navy-900">{t('admin.renew.title')}</p>
+              <div className="mt-4 border-t border-line/60 pt-4">
+                <p className="mb-2 text-sm font-semibold text-ink-900">{t('admin.renew.title')}</p>
                 <RenewForm
                   ownerId={owner.id}
                   plans={plans.map((p) => ({
@@ -144,15 +144,15 @@ export default async function AdminOwnerDetailPage({
       </div>
 
       <section className="card">
-        <h2 className="mb-3 font-bold text-navy-900">{t('admin.owners.buildingsTitle')}</h2>
+        <h2 className="mb-3 font-bold text-ink-900">{t('admin.owners.buildingsTitle')}</h2>
         {owner.buildings.length === 0 ? (
-          <p className="text-sm text-slate-500">{t('admin.owners.noBuildings')}</p>
+          <p className="text-sm text-muted">{t('admin.owners.noBuildings')}</p>
         ) : (
           <ul className="grid gap-2 sm:grid-cols-2">
             {owner.buildings.map((b) => (
-              <li key={b.id} className="rounded-lg border border-slate-200 p-3 text-sm">
-                <p className="font-semibold text-navy-900">{b.name}</p>
-                <p className="text-xs text-slate-500">
+              <li key={b.id} className="rounded-lg border border-line p-3 text-sm">
+                <p className="font-semibold text-ink-900">{b.name}</p>
+                <p className="text-xs text-muted">
                   {b.wilayat} · {t('admin.owners.unitsCount', { count: b._count.units })}
                 </p>
               </li>

@@ -19,8 +19,8 @@ export default async function LoginPage({
   const t = await getTranslations('auth.login');
   return (
     <div className="card">
-      <h1 className="text-xl font-bold text-navy-900">{t('title')}</h1>
-      <p className="mt-1 text-sm text-slate-500">{t('subtitle')}</p>
+      <h1 className="text-xl font-bold text-ink-900">{t('title')}</h1>
+      <p className="mt-1 text-sm text-muted">{t('subtitle')}</p>
       {searchParams.reset ? (
         <div className="banner-green mt-4" role="status">
           {t('resetDone')}

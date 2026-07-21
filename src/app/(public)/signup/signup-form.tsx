@@ -71,11 +71,11 @@ export function SignupForm() {
         />
       </Field>
       <SubmitButton className="btn-primary w-full">{t('signup.submit')}</SubmitButton>
-      <p className="text-center text-sm text-slate-500">
+      <p className="text-center text-sm text-muted">
         {t('signup.trialNote')}
       </p>
       <p className="text-center text-sm">
-        <Link href="/login" className="font-medium text-navy-700 hover:underline">
+        <Link href="/login" className="font-medium text-bronze-600 hover:underline">
           {t('signup.haveAccount')}
         </Link>
       </p>

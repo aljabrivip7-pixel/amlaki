@@ -38,7 +38,7 @@ export default async function AdminPlansPage() {
               <tr key={p.id}>
                 <td>
                   <span className="font-medium">{locale === 'ar' ? p.nameAr : p.nameEn}</span>
-                  <span className="ms-2 text-xs text-slate-400" dir="ltr">
+                  <span className="ms-2 text-xs text-ink-400" dir="ltr">
                     {p.code}
                   </span>
                 </td>
@@ -53,7 +53,7 @@ export default async function AdminPlansPage() {
                   )}
                 </td>
                 <td>
-                  <Link href={`/admin/plans/${p.id}/edit`} className="font-medium text-navy-700 hover:underline">
+                  <Link href={`/admin/plans/${p.id}/edit`} className="font-medium text-bronze-600 hover:underline">
                     {t('common.edit')}
                   </Link>
                 </td>

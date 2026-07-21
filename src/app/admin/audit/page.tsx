@@ -17,7 +17,7 @@ export default async function AdminAuditPage() {
     <div>
       <PageHeader title={t('admin.audit.title')} />
       {entries.length === 0 ? (
-        <p className="card text-sm text-slate-500">{t('admin.audit.empty')}</p>
+        <p className="card text-sm text-muted">{t('admin.audit.empty')}</p>
       ) : (
         <div className="table-wrap">
           <table className="table-base">
@@ -39,7 +39,7 @@ export default async function AdminAuditPage() {
                       {e.action}
                     </span>
                   </td>
-                  <td className="text-xs text-slate-500" dir="ltr">
+                  <td className="text-xs text-muted" dir="ltr">
                     {e.targetType} · {e.targetId}
                   </td>
                 </tr>

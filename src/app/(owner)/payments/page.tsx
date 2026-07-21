@@ -95,10 +95,10 @@ export default async function PaymentsPage({
       </form>
 
       {payments.length === 0 ? (
-        <p className="card text-sm text-slate-500">{t('payments.empty')}</p>
+        <p className="card text-sm text-muted">{t('payments.empty')}</p>
       ) : (
         <>
-          <p className="mb-2 text-sm text-slate-600">
+          <p className="mb-2 text-sm text-ink-600">
             {t('payments.totalShown', { amount: formatOMR(total, locale), count: payments.length })}
           </p>
           <div className="table-wrap">

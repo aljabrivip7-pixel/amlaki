@@ -20,7 +20,7 @@ export default async function ChangePasswordPage({
   const forced = searchParams.forced === '1' || user.mustChangePassword;
   return (
     <div className="card">
-      <h1 className="text-xl font-bold text-navy-900">{t('title')}</h1>
+      <h1 className="text-xl font-bold text-ink-900">{t('title')}</h1>
       {forced ? (
         <div className="banner-amber mt-4" role="status">
           {t('forcedNote')}

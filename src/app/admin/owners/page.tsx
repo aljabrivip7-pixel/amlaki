@@ -22,7 +22,7 @@ export default async function AdminOwnersPage() {
         }
       />
       {owners.length === 0 ? (
-        <p className="card text-sm text-slate-500">{t('admin.owners.empty')}</p>
+        <p className="card text-sm text-muted">{t('admin.owners.empty')}</p>
       ) : (
         <div className="table-wrap">
           <table className="table-base">
@@ -40,10 +40,10 @@ export default async function AdminOwnersPage() {
               {owners.map((o) => (
                 <tr key={o.id}>
                   <td>
-                    <Link href={`/admin/owners/${o.id}`} className="font-medium text-navy-800 hover:underline">
+                    <Link href={`/admin/owners/${o.id}`} className="font-medium text-ink-800 hover:underline">
                       {o.user.name}
                     </Link>
-                    <p className="text-xs text-slate-500" dir="ltr">
+                    <p className="text-xs text-muted" dir="ltr">
                       {o.user.email}
                     </p>
                   </td>

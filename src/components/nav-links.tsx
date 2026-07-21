@@ -2,11 +2,20 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import type { ReactNode } from 'react';
 
 export interface NavItem {
   href: string;
   label: string;
-  icon: string;
+  /** Pre-rendered SVG icon element (from components/icons). */
+  icon: ReactNode;
+  /** Optional count badge (e.g. maintenance items needing attention). */
+  badge?: number;
+}
+
+export interface NavGroup {
+  label?: string;
+  items: NavItem[];
 }
 
 function isActive(pathname: string, href: string): boolean {
@@ -14,47 +23,75 @@ function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-/** Desktop horizontal nav (in header). */
-export function TopNav({ items }: { items: NavItem[] }) {
+/** Grouped navigation for the dark desktop sidebar. */
+export function SidebarNav({ groups }: { groups: NavGroup[] }) {
   const pathname = usePathname();
   return (
-    <nav className="hidden items-center gap-1 md:flex">
-      {items.map((item) => (
-        <Link
-          key={item.href}
-          href={item.href}
-          className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-            isActive(pathname, item.href)
-              ? 'bg-navy-800 text-white'
-              : 'text-navy-100 hover:bg-navy-800 hover:text-white'
-          }`}
-        >
-          {item.label}
-        </Link>
+    <nav className="flex-1 overflow-y-auto px-3 pb-4">
+      {groups.map((group, gi) => (
+        <div key={gi}>
+          {group.label ? <p className="side-group">{group.label}</p> : <div className="pt-3" />}
+          <ul className="space-y-0.5">
+            {group.items.map((item) => {
+              const active = isActive(pathname, item.href);
+              return (
+                <li key={item.href} className="relative">
+                  <span className="side-ind" style={active ? { opacity: 1 } : undefined} />
+                  <Link
+                    href={item.href}
+                    aria-current={active ? 'page' : undefined}
+                    className={`side-link ${active ? 'side-link-active' : ''}`}
+                  >
+                    <span className={active ? 'text-bronze-400' : 'text-ink-400'}>{item.icon}</span>
+                    <span className="flex-1">{item.label}</span>
+                    {item.badge && item.badge > 0 ? (
+                      <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-bronze-500 px-1.5 text-[11px] font-bold text-white">
+                        {item.badge > 99 ? '99+' : item.badge}
+                      </span>
+                    ) : null}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       ))}
     </nav>
   );
 }
 
-/** Mobile bottom tab bar — large touch targets. */
+/** Mobile bottom tab bar — large touch targets, max 5 items. */
 export function BottomNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
+  const shown = items.slice(0, 5);
   return (
-    <nav className="no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
-      {items.slice(0, 5).map((item) => (
-        <Link
-          key={item.href}
-          href={item.href}
-          className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
-            isActive(pathname, item.href) ? 'text-navy-900' : 'text-slate-500'
-          }`}
-        >
-          <span className="text-lg leading-none" aria-hidden>
-            {item.icon}
-          </span>
-          {item.label}
-        </Link>
-      ))}
+    <nav
+      className="no-print fixed inset-x-0 bottom-0 z-40 grid border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+      style={{ gridTemplateColumns: `repeat(${shown.length}, minmax(0, 1fr))` }}
+    >
+      {shown.map((item) => {
+        const active = isActive(pathname, item.href);
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={active ? 'page' : undefined}
+            className={`relative flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors duration-150 ${
+              active ? 'text-bronze-600' : 'text-muted'
+            }`}
+          >
+            <span className="relative">
+              {item.icon}
+              {item.badge && item.badge > 0 ? (
+                <span className="absolute -end-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-bronze-500 px-1 text-[9px] font-bold text-white">
+                  {item.badge > 9 ? '9+' : item.badge}
+                </span>
+              ) : null}
+            </span>
+            {item.label}
+          </Link>
+        );
+      })}
     </nav>
   );
 }

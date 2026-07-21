@@ -26,10 +26,10 @@ export function CreateOwnerForm({
         <div className="banner-green" role="status">
           {t('admin.owners.createdFor', { name: state.data.name ?? '', email: state.data.email ?? '' })}
         </div>
-        <p className="mt-4 text-sm font-semibold text-navy-900">{t('admin.owners.tempPassword')}</p>
-        <p className="mt-1 text-sm text-red-700">{t('admin.owners.tempPasswordWarning')}</p>
+        <p className="mt-4 text-sm font-semibold text-ink-900">{t('admin.owners.tempPassword')}</p>
+        <p className="mt-1 text-sm text-danger">{t('admin.owners.tempPasswordWarning')}</p>
         <div className="mt-2 flex items-center gap-2">
-          <code className="flex-1 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2.5 font-mono text-lg tracking-wider" dir="ltr">
+          <code className="flex-1 rounded-lg border border-line bg-ivory px-3 py-2.5 font-mono text-lg tracking-wider" dir="ltr">
             {state.data.tempPassword}
           </code>
           <button

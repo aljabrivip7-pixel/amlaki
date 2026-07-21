@@ -3,101 +3,171 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --header-h: 68px;
+    --sidebar-w: 260px;
+  }
+
   html {
-    @apply text-slate-900;
+    color: theme('colors.body');
   }
   body {
-    @apply bg-slate-100 font-sans antialiased;
+    @apply bg-ivory font-sans antialiased;
+    font-size: 14.5px;
+  }
+
+  /* Arabic UI: IBM Plex Sans Arabic, generous line height, no letter spacing */
+  html[lang='ar'] body {
+    font-family: var(--font-ar), system-ui, sans-serif;
+    line-height: 1.65;
+    letter-spacing: 0;
+  }
+
+  /* Financial values, dates, ids: tabular figures everywhere they matter */
+  table,
+  .tabular-nums,
+  .kpi-value {
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background: theme('colors.sand.light');
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
 @layer components {
   .card {
-    @apply rounded-xl border border-slate-200 bg-white p-4 shadow-sm;
+    @apply rounded-card border border-line bg-white p-5 shadow-card;
   }
 
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-navy-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-control px-4 py-2.5 text-sm font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-bronze-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn bg-navy-900 text-white hover:bg-navy-800;
+    @apply btn bg-ink-900 text-white hover:bg-ink-700;
+  }
+  .btn-accent {
+    @apply btn bg-bronze-500 text-white hover:bg-bronze-600;
   }
   .btn-secondary {
-    @apply btn border border-slate-300 bg-white text-slate-800 hover:bg-slate-50;
+    @apply btn border border-line bg-white text-ink-800 hover:border-ink-300 hover:bg-ivory;
   }
   .btn-danger {
-    @apply btn border border-red-200 bg-red-50 text-red-700 hover:bg-red-100;
+    @apply btn border border-danger/30 bg-danger-soft text-danger-strong hover:bg-danger/15;
   }
   .btn-success {
-    @apply btn border border-green-200 bg-green-50 text-green-800 hover:bg-green-100;
+    @apply btn border border-success/30 bg-success-soft text-success-strong hover:bg-success/15;
   }
   .btn-ghost {
-    @apply btn text-navy-800 hover:bg-navy-50;
+    @apply btn text-ink-800 hover:bg-ink-100;
   }
 
   .label {
-    @apply mb-1 block text-sm font-medium text-slate-700;
+    @apply mb-1.5 block text-[13px] font-medium text-ink-700;
   }
   .input {
-    @apply block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-navy-500 focus:outline-none focus:ring-1 focus:ring-navy-500;
+    @apply block min-h-11 w-full rounded-control border border-line bg-white px-3 py-2.5 text-[15px] text-body transition-colors duration-150 placeholder:text-ink-400 focus:border-bronze-500 focus:outline-none focus:ring-1 focus:ring-bronze-500;
   }
   .field-error {
-    @apply mt-1 text-sm text-red-600;
+    @apply mt-1 text-[13px] text-danger;
   }
   .form-hint {
-    @apply mt-1 text-xs text-slate-500;
+    @apply mt-1 text-xs text-muted;
   }
 
   .chip {
     @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold;
   }
   .chip-green {
-    @apply chip bg-green-100 text-green-800;
+    @apply chip bg-success-soft text-success-strong;
   }
   .chip-amber {
-    @apply chip bg-amber-100 text-amber-800;
+    @apply chip bg-warning-soft text-warning-strong;
   }
   .chip-red {
-    @apply chip bg-red-100 text-red-800;
+    @apply chip bg-danger-soft text-danger-strong;
   }
   .chip-gray {
-    @apply chip bg-slate-200 text-slate-700;
+    @apply chip bg-ink-100 text-ink-600;
   }
   .chip-navy {
-    @apply chip bg-navy-100 text-navy-900;
+    @apply chip bg-mist-light text-info-strong;
   }
 
   .table-wrap {
-    @apply overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm;
+    @apply overflow-x-auto rounded-card border border-line bg-white shadow-card;
   }
   .table-base {
-    @apply w-full min-w-[40rem] text-sm;
+    @apply w-full min-w-[40rem] text-[13.5px];
   }
   .table-base thead th {
-    @apply border-b border-slate-200 bg-slate-50 px-4 py-3 text-start font-semibold text-slate-600;
+    @apply sticky top-0 border-b border-line bg-ivory px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-muted;
+  }
+  html[lang='ar'] .table-base thead th {
+    letter-spacing: 0;
   }
   .table-base tbody td {
-    @apply border-b border-slate-100 px-4 py-3 align-middle;
+    @apply border-b border-line/60 px-4 py-3.5 align-middle;
+  }
+  .table-base tbody tr {
+    @apply transition-colors duration-150;
+  }
+  .table-base tbody tr:hover {
+    @apply bg-ivory/70;
   }
   .table-base tbody tr:last-child td {
     @apply border-b-0;
   }
 
   .kpi-value {
-    @apply text-2xl font-bold tabular-nums;
+    @apply text-[28px] font-bold leading-tight;
   }
 
   .banner {
-    @apply rounded-xl border p-4 text-sm;
+    @apply rounded-card border p-4 text-sm;
   }
   .banner-amber {
-    @apply banner border-amber-300 bg-amber-50 text-amber-900;
+    @apply banner border-warning/30 bg-warning-soft text-warning-strong;
   }
   .banner-red {
-    @apply banner border-red-300 bg-red-50 text-red-900;
+    @apply banner border-danger/30 bg-danger-soft text-danger-strong;
   }
   .banner-green {
-    @apply banner border-green-300 bg-green-50 text-green-900;
+    @apply banner border-success/30 bg-success-soft text-success-strong;
+  }
+
+  /* Dark sidebar navigation */
+  .side-link {
+    @apply flex min-h-11 items-center gap-3 rounded-control px-3 text-sm font-medium text-ink-300 transition-colors duration-150 hover:bg-white/5 hover:text-white;
+  }
+  .side-link-active {
+    @apply bg-white/10 text-white;
+  }
+  .side-link-active .side-ind {
+    @apply opacity-100;
+  }
+  .side-ind {
+    @apply absolute inset-y-2 start-0 w-0.5 rounded-full bg-bronze-400 opacity-0 transition-opacity duration-150;
+  }
+  .side-group {
+    @apply px-3 pb-1 pt-5 text-[11px] font-semibold uppercase tracking-wider text-ink-500;
+  }
+  html[lang='ar'] .side-group {
+    letter-spacing: 0;
+  }
+
+  .skeleton {
+    @apply animate-pulse rounded-lg bg-ink-100;
   }
 }
 
@@ -116,5 +186,10 @@
   }
   main {
     padding: 0 !important;
+    margin: 0 !important;
+  }
+  /* neutralize the sidebar offset when printing */
+  .app-content {
+    margin-inline-start: 0 !important;
   }
 }

@@ -114,9 +114,9 @@ export function TenantForm({
         <textarea id="notes" name="notes" className="input" rows={3} defaultValue={values.notes ?? ''} />
       </Field>
       {showStartLease ? (
-        <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-navy-100 bg-navy-50 px-3 py-2">
-          <input type="checkbox" name="startLease" value="1" defaultChecked className="h-5 w-5 accent-navy-800" />
-          <span className="text-sm font-medium text-navy-900">{t('tenants.startLeaseNow')}</span>
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-sand-light bg-bronze-50 px-3 py-2">
+          <input type="checkbox" name="startLease" value="1" defaultChecked className="h-5 w-5 accent-bronze-500" />
+          <span className="text-sm font-medium text-ink-900">{t('tenants.startLeaseNow')}</span>
         </label>
       ) : null}
       <SubmitButton>{t('common.save')}</SubmitButton>

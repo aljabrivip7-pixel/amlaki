@@ -18,21 +18,21 @@ export default async function SettingsPage() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="card">
-          <h2 className="mb-3 font-bold text-navy-900">{t('settings.profileTitle')}</h2>
+          <h2 className="mb-3 font-bold text-ink-900">{t('settings.profileTitle')}</h2>
           <ProfileForm values={{ name: ctx.user.name, phone: ctx.user.phone ?? '' }} email={ctx.user.email} />
         </section>
 
         <div className="space-y-4">
           <section className="card">
-            <h2 className="mb-3 font-bold text-navy-900">{t('settings.subscriptionTitle')}</h2>
+            <h2 className="mb-3 font-bold text-ink-900">{t('settings.subscriptionTitle')}</h2>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-              <dt className="text-slate-500">{t('settings.plan')}</dt>
+              <dt className="text-muted">{t('settings.plan')}</dt>
               <dd className="font-medium">{locale === 'ar' ? plan.nameAr : plan.nameEn}</dd>
-              <dt className="text-slate-500">{t('settings.subscriptionEnds')}</dt>
+              <dt className="text-muted">{t('settings.subscriptionEnds')}</dt>
               <dd className="font-medium">{formatDate(ctx.subscription.endDate, locale)}</dd>
-              <dt className="text-slate-500">{t('settings.status')}</dt>
+              <dt className="text-muted">{t('settings.status')}</dt>
               <dd className="font-medium">{t(`subscription.statuses.${ctx.effectiveStatus}`)}</dd>
-              <dt className="text-slate-500">{t('settings.limits')}</dt>
+              <dt className="text-muted">{t('settings.limits')}</dt>
               <dd className="font-medium">
                 {t('settings.limitsValue', {
                   buildings: plan.maxBuildings ?? t('settings.unlimited'),
@@ -40,11 +40,11 @@ export default async function SettingsPage() {
                 })}
               </dd>
             </dl>
-            <p className="mt-3 text-xs text-slate-500">{t('subscription.contact')}</p>
+            <p className="mt-3 text-xs text-muted">{t('subscription.contact')}</p>
           </section>
 
           <section className="card">
-            <h2 className="mb-3 font-bold text-navy-900">{t('settings.languageTitle')}</h2>
+            <h2 className="mb-3 font-bold text-ink-900">{t('settings.languageTitle')}</h2>
             <form action={setLocaleAction} className="flex gap-2">
               <button
                 type="submit"
@@ -66,7 +66,7 @@ export default async function SettingsPage() {
           </section>
 
           <section className="card">
-            <h2 className="mb-3 font-bold text-navy-900">{t('settings.securityTitle')}</h2>
+            <h2 className="mb-3 font-bold text-ink-900">{t('settings.securityTitle')}</h2>
             <Link href="/change-password" className="btn-secondary">
               {t('auth.change.title')}
             </Link>

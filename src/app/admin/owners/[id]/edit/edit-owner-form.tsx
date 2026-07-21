@@ -25,7 +25,7 @@ export function EditOwnerForm({
       <input type="hidden" name="ownerUserId" value={ownerUserId} />
       <input type="hidden" name="ownerId" value={ownerId} />
       <Field label={t('auth.fields.email')} htmlFor="email-display">
-        <input id="email-display" className="input bg-slate-50" disabled value={email} dir="ltr" />
+        <input id="email-display" className="input bg-ivory" disabled value={email} dir="ltr" />
       </Field>
       <Field label={t('auth.fields.fullName')} htmlFor="name" error={state.fieldErrors?.name}>
         <input id="name" name="name" className="input" required defaultValue={values.name} />

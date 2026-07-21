@@ -41,7 +41,7 @@ export default async function ReportsPage({
 
       <div className="mb-3 hidden print:block">
         <h2 className="text-lg font-bold">{t('app.name')}</h2>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-ink-600">
           {t('reports.printHeader', {
             month: formatMonthYear(year, month, locale),
             owner: ctx.user.name
@@ -49,12 +49,12 @@ export default async function ReportsPage({
         </p>
       </div>
 
-      <p className="mb-2 text-sm font-semibold text-navy-900">
+      <p className="mb-2 text-sm font-semibold text-ink-900">
         {formatMonthYear(year, month, locale)}
       </p>
 
       {report.rows.length === 0 ? (
-        <p className="card text-sm text-slate-500">{t('reports.empty')}</p>
+        <p className="card text-sm text-muted">{t('reports.empty')}</p>
       ) : (
         <div className="table-wrap">
           <table className="table-base">
@@ -70,11 +70,11 @@ export default async function ReportsPage({
               {report.rows.map((row) => (
                 <tr key={row.buildingId}>
                   <td className="font-medium">{row.buildingName}</td>
-                  <td className="font-semibold tabular-nums text-green-700">
+                  <td className="font-semibold tabular-nums text-success">
                     {formatOMR(row.collectedBaisa, locale)}
                   </td>
                   <td
-                    className={`font-semibold tabular-nums ${row.outstandingBaisa > 0 ? 'text-red-700' : 'text-slate-500'}`}
+                    className={`font-semibold tabular-nums ${row.outstandingBaisa > 0 ? 'text-danger' : 'text-muted'}`}
                   >
                     {formatOMR(row.outstandingBaisa, locale)}
                   </td>
@@ -86,12 +86,12 @@ export default async function ReportsPage({
                   </td>
                 </tr>
               ))}
-              <tr className="bg-slate-50 font-bold">
+              <tr className="bg-ivory font-bold">
                 <td>{t('reports.total')}</td>
-                <td className="tabular-nums text-green-700">
+                <td className="tabular-nums text-success">
                   {formatOMR(report.totals.collectedBaisa, locale)}
                 </td>
-                <td className={`tabular-nums ${report.totals.outstandingBaisa > 0 ? 'text-red-700' : ''}`}>
+                <td className={`tabular-nums ${report.totals.outstandingBaisa > 0 ? 'text-danger' : ''}`}>
                   {formatOMR(report.totals.outstandingBaisa, locale)}
                 </td>
                 <td>

@@ -90,15 +90,15 @@ export function PlanForm({
           />
         </Field>
       </div>
-      <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-slate-200 px-3 py-2">
+      <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-line px-3 py-2">
         <input
           type="checkbox"
           name="active"
           value="true"
           defaultChecked={values.active ?? true}
-          className="h-5 w-5 accent-navy-800"
+          className="h-5 w-5 accent-bronze-500"
         />
-        <span className="text-sm font-medium text-navy-900">{t('admin.plans.active')}</span>
+        <span className="text-sm font-medium text-ink-900">{t('admin.plans.active')}</span>
       </label>
       <SubmitButton>{t('common.save')}</SubmitButton>
     </form>

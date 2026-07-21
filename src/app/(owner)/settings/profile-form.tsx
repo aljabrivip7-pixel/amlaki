@@ -19,7 +19,7 @@ export function ProfileForm({
     <form action={formAction} className="space-y-4" noValidate>
       <FormMessage state={state} />
       <Field label={t('auth.fields.email')} htmlFor="email-display">
-        <input id="email-display" className="input bg-slate-50" disabled value={email} dir="ltr" />
+        <input id="email-display" className="input bg-ivory" disabled value={email} dir="ltr" />
       </Field>
       <Field label={t('auth.fields.fullName')} htmlFor="name" error={state.fieldErrors?.name}>
         <input id="name" name="name" className="input" required defaultValue={values.name} />

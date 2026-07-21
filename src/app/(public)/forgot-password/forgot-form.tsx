@@ -30,7 +30,7 @@ export function ForgotForm() {
         </>
       ) : null}
       <p className="text-center text-sm">
-        <Link href="/login" className="font-medium text-navy-700 hover:underline">
+        <Link href="/login" className="font-medium text-bronze-600 hover:underline">
           {t('forgot.backToLogin')}
         </Link>
       </p>

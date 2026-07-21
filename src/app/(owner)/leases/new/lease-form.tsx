@@ -40,7 +40,7 @@ export function LeaseForm({
       <FormMessage state={state} />
 
       {/* Step 1: who and where */}
-      <p className="text-sm font-bold text-navy-900">{t('leases.stepUnit')}</p>
+      <p className="text-sm font-bold text-ink-900">{t('leases.stepUnit')}</p>
       <Field label={t('leases.fields.unit')} htmlFor="unitId" error={state.fieldErrors?.unitId}>
         <select
           id="unitId"
@@ -84,7 +84,7 @@ export function LeaseForm({
       </Field>
 
       {/* Step 2: terms */}
-      <p className="pt-2 text-sm font-bold text-navy-900">{t('leases.stepTerms')}</p>
+      <p className="pt-2 text-sm font-bold text-ink-900">{t('leases.stepTerms')}</p>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t('leases.fields.startDate')} htmlFor="startDate" error={state.fieldErrors?.startDate}>
           <input id="startDate" name="startDate" type="date" className="input" required defaultValue={defaultStart} />
@@ -160,19 +160,19 @@ export function LeaseForm({
       </Field>
 
       {/* Municipality registration (optional, collapsible) */}
-      <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-slate-200 px-3 py-2">
+      <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-line px-3 py-2">
         <input
           type="checkbox"
           name="muniRegistered"
           value="true"
-          className="h-5 w-5 accent-navy-800"
+          className="h-5 w-5 accent-bronze-500"
           checked={showMuni}
           onChange={(e) => setShowMuni(e.target.checked)}
         />
-        <span className="text-sm font-medium text-navy-900">{t('leases.muni.registered')}</span>
+        <span className="text-sm font-medium text-ink-900">{t('leases.muni.registered')}</span>
       </label>
       {showMuni ? (
-        <div className="grid gap-4 rounded-lg border border-navy-100 bg-navy-50/50 p-3 sm:grid-cols-3">
+        <div className="grid gap-4 rounded-lg border border-sand-light bg-bronze-50/50 p-3 sm:grid-cols-3">
           <Field
             label={t('leases.muni.registrationNo')}
             htmlFor="muniRegistrationNo"

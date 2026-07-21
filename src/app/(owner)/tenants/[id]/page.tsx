@@ -42,37 +42,37 @@ export default async function TenantDetailPage({ params }: { params: { id: strin
 
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="card">
-          <h2 className="mb-3 font-bold text-navy-900">{t('tenants.infoTitle')}</h2>
+          <h2 className="mb-3 font-bold text-ink-900">{t('tenants.infoTitle')}</h2>
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-            <dt className="text-slate-500">{t('tenants.fields.phone')}</dt>
+            <dt className="text-muted">{t('tenants.fields.phone')}</dt>
             <dd>
               <a
                 href={whatsAppLink(tenant.phone, '')}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-medium text-green-700 hover:underline"
+                className="font-medium text-success hover:underline"
                 dir="ltr"
               >
                 {tenant.phone}
               </a>
             </dd>
-            <dt className="text-slate-500">{t('tenants.fields.nationality')}</dt>
+            <dt className="text-muted">{t('tenants.fields.nationality')}</dt>
             <dd className="font-medium">{tenant.nationality ?? '—'}</dd>
-            <dt className="text-slate-500">{t('tenants.fields.idNumber')}</dt>
+            <dt className="text-muted">{t('tenants.fields.idNumber')}</dt>
             <dd className="font-medium" dir="ltr">
               {tenant.idNumber ?? '—'}
             </dd>
-            <dt className="text-slate-500">{t('tenants.fields.email')}</dt>
+            <dt className="text-muted">{t('tenants.fields.email')}</dt>
             <dd className="font-medium" dir="ltr">
               {tenant.email ?? '—'}
             </dd>
-            <dt className="text-slate-500">{t('tenants.fields.idCopy')}</dt>
+            <dt className="text-muted">{t('tenants.fields.idCopy')}</dt>
             <dd>
               {tenant.idCopyPath ? (
                 <a
                   href={`/api/files/${tenant.idCopyPath}`}
                   target="_blank"
-                  className="font-medium text-navy-700 hover:underline"
+                  className="font-medium text-bronze-600 hover:underline"
                 >
                   {tenant.idCopyName ?? t('common.download')}
                 </a>
@@ -81,19 +81,19 @@ export default async function TenantDetailPage({ params }: { params: { id: strin
               )}
             </dd>
           </dl>
-          {tenant.notes ? <p className="mt-3 text-sm text-slate-600">{tenant.notes}</p> : null}
+          {tenant.notes ? <p className="mt-3 text-sm text-ink-600">{tenant.notes}</p> : null}
         </section>
 
         <section className="card">
-          <h2 className="mb-3 font-bold text-navy-900">{t('tenants.leasesTitle')}</h2>
+          <h2 className="mb-3 font-bold text-ink-900">{t('tenants.leasesTitle')}</h2>
           {tenant.leases.length === 0 ? (
-            <p className="text-sm text-slate-500">{t('tenants.noLeases')}</p>
+            <p className="text-sm text-muted">{t('tenants.noLeases')}</p>
           ) : (
             <ul className="space-y-2">
               {tenant.leases.map((lease) => (
-                <li key={lease.id} className="rounded-lg border border-slate-200 p-3">
+                <li key={lease.id} className="rounded-lg border border-line p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <Link href={`/units/${lease.unitId}`} className="font-semibold text-navy-900 hover:underline">
+                    <Link href={`/units/${lease.unitId}`} className="font-semibold text-ink-900 hover:underline">
                       {lease.unit.building.name} —{' '}
                       {t('units.unitLabel', { number: lease.unit.unitNumber })}
                     </Link>
@@ -105,7 +105,7 @@ export default async function TenantDetailPage({ params }: { params: { id: strin
                       {t(`leases.statuses.${lease.status}`)}
                     </Chip>
                   </div>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-muted">
                     {formatDate(lease.startDate, locale)} → {formatDate(lease.endDate, locale)} ·{' '}
                     {formatOMR(lease.monthlyRentBaisa, locale)} / {t('common.month')}
                   </p>
@@ -117,9 +117,9 @@ export default async function TenantDetailPage({ params }: { params: { id: strin
       </div>
 
       <section>
-        <h2 className="mb-2 text-lg font-bold text-navy-900">{t('payments.historyTitle')}</h2>
+        <h2 className="mb-2 text-lg font-bold text-ink-900">{t('payments.historyTitle')}</h2>
         {allPayments.length === 0 ? (
-          <p className="card text-sm text-slate-500">{t('payments.emptyForTenant')}</p>
+          <p className="card text-sm text-muted">{t('payments.emptyForTenant')}</p>
         ) : (
           <div className="table-wrap">
             <table className="table-base">

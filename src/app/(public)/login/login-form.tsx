@@ -37,10 +37,10 @@ export function LoginForm() {
       </Field>
       <SubmitButton className="btn-primary w-full">{t('login.submit')}</SubmitButton>
       <div className="flex items-center justify-between text-sm">
-        <Link href="/forgot-password" className="font-medium text-navy-700 hover:underline">
+        <Link href="/forgot-password" className="font-medium text-bronze-600 hover:underline">
           {t('login.forgot')}
         </Link>
-        <Link href="/signup" className="font-medium text-navy-700 hover:underline">
+        <Link href="/signup" className="font-medium text-bronze-600 hover:underline">
           {t('login.noAccount')}
         </Link>
       </div>

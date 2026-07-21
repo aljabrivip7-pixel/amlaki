@@ -14,7 +14,7 @@ function score(password: string): number {
   return Math.min(s, 4);
 }
 
-const COLORS = ['bg-slate-200', 'bg-red-400', 'bg-amber-400', 'bg-green-400', 'bg-green-600'];
+const COLORS = ['bg-ink-100', 'bg-danger', 'bg-warning', 'bg-success', 'bg-success-strong'];
 
 /** Password input with a live strength meter (min 8 chars). */
 export function PasswordWithStrength({ name, id }: { name: string; id: string }) {
@@ -40,7 +40,7 @@ export function PasswordWithStrength({ name, id }: { name: string; id: string })
         {[1, 2, 3, 4].map((i) => (
           <div
             key={i}
-            className={`h-1.5 flex-1 rounded-full ${s >= i ? COLORS[s] : 'bg-slate-200'}`}
+            className={`h-1.5 flex-1 rounded-full ${s >= i ? COLORS[s] : 'bg-ink-100'}`}
           />
         ))}
       </div>
