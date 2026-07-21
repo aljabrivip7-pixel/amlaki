@@ -32,5 +32,13 @@ export const env = {
   },
   get uploadsDir() {
     return process.env.UPLOADS_DIR ?? './uploads';
+  },
+  /** "local" (disk) or "blob" (Vercel Blob). */
+  get storageDriver() {
+    return process.env.STORAGE_DRIVER === 'blob' ? 'blob' : 'local';
+  },
+  /** Public base URL of the Vercel Blob store (e.g. https://xxx.public.blob.vercel-storage.com). */
+  get blobBaseUrl() {
+    return (process.env.BLOB_BASE_URL ?? '').trim();
   }
 };

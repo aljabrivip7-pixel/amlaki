@@ -1,19 +1,23 @@
 // Amlaki — property management platform
 //
-// NOTE ON ENUMS: SQLite (local dev) does not support Prisma enums, so every
-// enum-like field is a String validated by Zod + typed constants in
-// src/lib/enums.ts. This keeps the schema 100% portable: switching to
-// Postgres only requires changing `provider` and DATABASE_URL.
+// NOTE ON ENUMS: every enum-like field is a String validated by Zod + typed
+// constants in src/lib/enums.ts (originally for SQLite portability; kept for
+// simplicity). The schema runs on PostgreSQL in every environment.
 //
 // NOTE ON MONEY: all amounts are integers in baisa (1 OMR = 1000 baisa).
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  // "native" for local; the rhel target is what Vercel's runtime needs.
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider = "postgresql"
+  // Pooled connection (PgBouncer) for the app at runtime.
+  url = env("DATABASE_URL")
+  // Direct connection for migrations (Neon requires this for `migrate deploy`).
+  directUrl = env("DIRECT_URL")
 }
 
 // ---------------------------------------------------------------------------

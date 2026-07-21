@@ -9,7 +9,7 @@ needs my attention?**
 
 - **Next.js 14 (App Router)** + TypeScript strict, Server Actions for all mutations
 - **Tailwind CSS** (logical properties → full RTL/LTR from one stylesheet)
-- **Prisma** — SQLite in dev, Postgres-ready (see below)
+- **Prisma** — PostgreSQL (Neon on Vercel); enum-free schema for portability
 - **next-intl** — `ar` (default, RTL) and `en`, cookie-based locale, zero hardcoded UI strings
 - **Custom credentials auth** — bcrypt (cost 12), DB-backed sessions (hashed tokens),
   httpOnly/SameSite cookies; Server Actions give Origin-checked CSRF protection
@@ -17,10 +17,13 @@ needs my attention?**
 
 ## Quick start
 
+Runs on **PostgreSQL** everywhere. For local dev, point `DATABASE_URL`/`DIRECT_URL` at any
+Postgres — a free [Neon](https://neon.tech) project (or a local Postgres) works.
+
 ```bash
 npm install
-cp .env.example .env        # defaults work for local dev
-npm run db:migrate          # creates prisma/dev.db + runs migrations
+cp .env.example .env        # then set DATABASE_URL + DIRECT_URL (Postgres) + AUTH_SECRET
+npm run db:migrate          # applies migrations to your database
 npm run db:seed             # demo data (prints credentials)
 npm run dev                 # http://localhost:3000
 ```
@@ -48,23 +51,49 @@ npm run dev                 # http://localhost:3000
 
 See [.env.example](.env.example) — all documented there. Highlights:
 
-- `DATABASE_URL` — SQLite file in dev, Postgres URL in production
+- `DATABASE_URL` — Postgres **pooled** connection (runtime); `DIRECT_URL` — **direct**
+  connection (used by `prisma migrate`). On Neon these are the "Pooled" and "Direct" strings.
 - `AUTH_SECRET` — session/cron secret (generate a long random string)
+- `APP_URL` — public base URL (used to build the public maintenance request links)
 - `TRIAL_DAYS` (default 14), `GRACE_DAYS` (default 7)
-- `EMAIL_DRIVER` — `console` (logs emails to stdout) or `smtp` (+ `SMTP_*` vars; any
-  SMTP provider works — Resend, SES, Mailgun all expose SMTP endpoints)
-- `STORAGE_DRIVER=local` + `UPLOADS_DIR` — file uploads on disk (S3 swap point below)
+- `EMAIL_DRIVER` — `console` (logs emails to the function logs) or `smtp` (+ `SMTP_*` vars;
+  any SMTP provider works — Resend, SES, Mailgun)
+- `STORAGE_DRIVER` — `local` (disk under `UPLOADS_DIR`) or `blob` (Vercel Blob;
+  `BLOB_READ_WRITE_TOKEN` auto-set when a Blob store is connected + `BLOB_BASE_URL`)
 
-## Switching SQLite → Postgres
+The schema is portable Postgres: **enums are `String` columns validated by Zod** (single
+source of truth in `src/lib/enums.ts`), `Plan.features` is a JSON **string**, and money is
+integer baisa (1 OMR = 1000 baisa) — no decimal-type surprises.
 
-1. In `prisma/schema.prisma` change `provider = "sqlite"` to `provider = "postgresql"`.
-2. Set `DATABASE_URL` to your Postgres connection string.
-3. `npx prisma migrate dev` (fresh DB) or `migrate deploy` (CI).
+## Deploy to Vercel
 
-That's the only change. The schema deliberately avoids SQLite-incompatible features:
-**enums are modeled as `String` columns validated by Zod** (single source of truth in
-`src/lib/enums.ts`), and `Plan.features` is a JSON **string**. Money is integer baisa
-(1 OMR = 1000 baisa) everywhere, so no decimal-type differences apply.
+The app is serverless-ready: Postgres (not a local file) + Vercel Blob (not local disk).
+
+1. **Database — Neon.** Create a free Postgres at [neon.tech](https://neon.tech) (or via the
+   Vercel dashboard → Storage → Postgres, which is Neon). Copy the **Pooled** connection
+   string (for `DATABASE_URL`, add `&pgbouncer=true`) and the **Direct** string (for
+   `DIRECT_URL`).
+2. **Blob storage.** In the Vercel project → Storage → create a **Blob** store and connect it.
+   Vercel injects `BLOB_READ_WRITE_TOKEN`; copy the store's public base URL into `BLOB_BASE_URL`.
+3. **Import the repo** into Vercel (framework auto-detected as Next.js). Set environment
+   variables: `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET` (`openssl rand -hex 32`), `APP_URL`
+   (your `https://…vercel.app`), `STORAGE_DRIVER=blob`, `BLOB_BASE_URL`, and optionally the
+   `EMAIL_DRIVER=smtp` + `SMTP_*` vars so password-reset emails actually send.
+4. **Build.** Vercel runs `postinstall` (`prisma generate`) then `vercel-build`
+   (`prisma migrate deploy && next build`) — so migrations apply automatically on every deploy.
+5. **First data.** Seed once from your machine against the production DB (demo owners +
+   admin), or create just an admin:
+   ```bash
+   # demo dataset (owners salim/muna + admin):
+   DATABASE_URL="<pooled>" DIRECT_URL="<direct>" npm run db:seed
+   ```
+   The seed prints the credentials. For a real launch, seed then delete the demo owners, or
+   create only an admin row.
+
+Notes: the in-memory rate limiter and notification throttle reset per serverless instance
+(still functional, just per-instance). The optional `/api/cron` lifecycle sweep can be wired
+to Vercel Cron; it's not required because subscription status is computed from dates on every
+request.
 
 ## Architecture
 
@@ -82,7 +111,7 @@ src/
     actions/      'use server' actions: Zod parse → service call → redirect;
                   AppError keys map to translated messages
     email/        EmailService (console | smtp)
-    storage/      StorageService (local disk; magic-byte sniffing, 10 MB cap)
+    storage/      StorageService (local disk | Vercel Blob; magic-byte sniff, 10 MB cap)
   app/
     (public)/     login, signup, forgot/reset, change-password
     (owner)/      dashboard, buildings, units, tenants, leases, payments,
